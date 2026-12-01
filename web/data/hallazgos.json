@@ -1,0 +1,54 @@
+[
+  {
+    "linea": "SISTEMA",
+    "frase": "La hora mas cargada del sistema en dia habil es 17:00, con 9.9% de los viajeros del dia."
+  },
+  {
+    "linea": "LINEA 1",
+    "frase": "En dia habil, la linea LINEA 1 lleva 56.3% menos pasajeros a las 10:00 que en su hora pico (6:00)."
+  },
+  {
+    "linea": "LINEA 2",
+    "frase": "En dia habil, la linea LINEA 2 lleva 57.2% menos pasajeros a las 9:00 que en su hora pico (17:00)."
+  },
+  {
+    "linea": "LINEA A",
+    "frase": "En dia habil, la linea LINEA A lleva 68.5% menos pasajeros a las 10:00 que en su hora pico (17:00)."
+  },
+  {
+    "linea": "LINEA B",
+    "frase": "En dia habil, la linea LINEA B lleva 60.5% menos pasajeros a las 10:00 que en su hora pico (17:00)."
+  },
+  {
+    "linea": "LINEA H",
+    "frase": "En dia habil, la linea LINEA H lleva 84.9% menos pasajeros a las 15:00 que en su hora pico (6:00)."
+  },
+  {
+    "linea": "LINEA J",
+    "frase": "En dia habil, la linea LINEA J lleva 77.6% menos pasajeros a las 14:00 que en su hora pico (6:00)."
+  },
+  {
+    "linea": "LINEA K",
+    "frase": "En dia habil, la linea LINEA K lleva 68.2% menos pasajeros a las 14:00 que en su hora pico (6:00)."
+  },
+  {
+    "linea": "LINEA L",
+    "frase": "En dia habil, la linea LINEA L lleva 32.8% menos pasajeros a las 9:00 que en su hora pico (17:00)."
+  },
+  {
+    "linea": "LINEA M",
+    "frase": "En dia habil, la linea LINEA M lleva 72.6% menos pasajeros a las 10:00 que en su hora pico (18:00)."
+  },
+  {
+    "linea": "LINEA O",
+    "frase": "En dia habil, la linea LINEA O lleva 54.8% menos pasajeros a las 10:00 que en su hora pico (7:00)."
+  },
+  {
+    "linea": "LINEA P",
+    "frase": "En dia habil, la linea LINEA P lleva 78.4% menos pasajeros a las 14:00 que en su hora pico (6:00)."
+  },
+  {
+    "linea": "LINEA T-A",
+    "frase": "En dia habil, la linea LINEA T-A lleva 57.7% menos pasajeros a las 10:00 que en su hora pico (17:00)."
+  }
+]

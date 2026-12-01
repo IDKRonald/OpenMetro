@@ -1,0 +1,60 @@
+# Metro sin Barreras
+
+**Pregunta:** ¿A qué hora y por qué ruta puede viajar con menos aglomeración en el Sistema Metro de Medellín una persona con discapacidad, movilidad reducida, un adulto mayor o un acompañante?
+
+**URL pública:** _(pendiente: URL de Vercel)_ · **Video:** _(pendiente)_ · **Autor:** Ronald (Datos, producto, front y back)
+
+## Qué hace
+1. **Calcula rutas** entre dos estaciones: la más rápida o la de **menos aglomeración** a la hora elegida.
+2. **Recomienda horas tranquilas** por línea y tipo de día, con la afluencia por hora.
+3. **Asistente con IA (Gemini)** que responde en lenguaje natural. *La IA no inventa cifras*: solo elige qué función llamar (`calcular_ruta`, `recomendar_horas`, `info_linea`) y redacta; todos los números salen de funciones deterministas en `web/lib/metro.ts`.
+4. Interfaz accesible: selectores nativos (compatibles con lectores de pantalla), botón de texto grande, alto contraste, foco visible, enlace "saltar al buscador", tabla oculta con los datos del gráfico y regiones `aria-live`.
+
+## Hallazgos
+- En día hábil, la **línea A** lleva **68,5 % menos pasajeros a las 10:00** que en su hora pico (17:00): 23.654 frente a 74.981 por hora, en promedio de 2025–2026.
+- Los **cables H, J, K y P tienen su pico a las 6:00**, no por la tarde. La línea H lleva 84,9 % menos pasajeros a las 15:00. Para quien vive en ladera, la hora a evitar es la madrugada.
+- **Índice de presión** (pasajeros por hora ÷ capacidad por hora y sentido): el **Metroplús 1 a las 6:00 (2,81)** es la franja más presionada del sistema frente a su capacidad. Es un índice *relativo*, no un % de ocupación (ver supuestos).
+- Dato que no existe: las capas abiertas **no tienen inventario de accesibilidad por estación** (ascensores, rampas). La única afirmación citable es la del mapa oficial: *"Todas las estaciones cuentan con al menos un ingreso accesible"*.
+
+## Fuentes y licencias
+| Fuente | Uso | Licencia | Corte |
+|---|---|---|---|
+| Metro de Medellín, Datos Abiertos: *Afluencia Metro 2019–2026* (xlsx) | Pasajeros por línea, día y hora | CC BY-SA 4.0 | 31/07/2026 |
+| Metro de Medellín: capas *Estaciones Sistema Metro* y *Líneas Sistema Metro* (GeoJSON) | Red y mapa | CC BY-SA 4.0 | Descarga 01/12/2026 |
+| Metro de Medellín: lámina *Datos del Sistema* | Tiempo de recorrido, frecuencia y capacidad por línea | Citar la fuente | 16/06/2021 |
+| Metro de Medellín: *Mapa Metro* | Nota de accesibilidad | Citar la fuente | — |
+| OpenStreetMap | Mapa base | ODbL | — |
+
+## Limpieza (`data/`)
+- `limpiar_afluencia.py`:
+  - Encabezado en dos filas; las horas se pasan de columnas a filas.
+  - Se quitan las filas de totales y las horas sin servicio: 44.023 valores nulos.
+  - **Fechas guardadas como número de serie de Excel** en 2021.
+  - **Fecha mal digitada**: en el archivo de 2023, la línea B del 01/01 aparece con fecha 01/01/2024; se corrige el año.
+  - La hoja del archivo de 2023 se llama "Afluencia_2022".
+  - Resultado: 557.157 registros limpios.
+- `construir_red.py`:
+  - Une en un solo nodo los puntos de ambos sentidos de cada estación.
+  - Ordena las estaciones a lo largo del trazado.
+  - Reparte el tiempo oficial de recorrido de cada línea según la distancia.
+  - Transbordo = mismo código o nombre, o menos de 250 m entre estaciones: cuesta 3 min de caminata más la mitad de la frecuencia en hora pico.
+
+**Supuestos y limitaciones:**
+- Los festivos cuentan como día hábil.
+- La afluencia es por línea, no por estación.
+- La presión compara entradas en ambos sentidos con la capacidad por sentido.
+- Los tiempos son estimados.
+
+## Cómo correrlo
+```bash
+cd data && pip install pandas openpyxl xlrd
+python limpiar_afluencia.py raw/Afluencia_20*.xlsx
+python construir_red.py raw/metro_sistema_estacion.geojson raw/Lineas_Sistema_Metro.geojson out/horas_por_linea.json
+cp out/*.json ../web/data/
+cd ../web && npm install && npm run dev
+```
+Variable de entorno (opcional, para el asistente): `GOOGLE_GENERATIVE_AI_API_KEY` (llave gratuita de Google AI Studio). Nunca se sube al repositorio.
+
+## Cómo usamos la IA
+- **Claude Code** (agente de programación): se usó para escribir los scripts de limpieza y de red, para la lógica de rutas y para la interfaz. Cada resultado se revisó contra los datos reales.
+- **Gemini 2.5 Flash** (en la app): llama a herramientas deterministas; no calcula ni inventa cifras.

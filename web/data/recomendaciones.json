@@ -1,0 +1,386 @@
+{
+  "LINEA 1": {
+    "domingo": {
+      "hora_pico": 14,
+      "pasajeros_pico": 2762,
+      "horas_tranquilas": [
+        9,
+        11,
+        15
+      ],
+      "reduccion_vs_pico_pct": 16.0
+    },
+    "habil": {
+      "hora_pico": 6,
+      "pasajeros_pico": 9181,
+      "horas_tranquilas": [
+        10,
+        11,
+        13
+      ],
+      "reduccion_vs_pico_pct": 56.3
+    },
+    "sabado": {
+      "hora_pico": 7,
+      "pasajeros_pico": 5995,
+      "horas_tranquilas": [
+        9,
+        10,
+        16
+      ],
+      "reduccion_vs_pico_pct": 32.1
+    }
+  },
+  "LINEA 2": {
+    "domingo": {
+      "hora_pico": 13,
+      "pasajeros_pico": 538,
+      "horas_tranquilas": [
+        9,
+        11,
+        15
+      ],
+      "reduccion_vs_pico_pct": 40.0
+    },
+    "habil": {
+      "hora_pico": 17,
+      "pasajeros_pico": 2045,
+      "horas_tranquilas": [
+        9,
+        10,
+        11
+      ],
+      "reduccion_vs_pico_pct": 57.2
+    },
+    "sabado": {
+      "hora_pico": 12,
+      "pasajeros_pico": 1384,
+      "horas_tranquilas": [
+        9,
+        10,
+        11
+      ],
+      "reduccion_vs_pico_pct": 47.3
+    }
+  },
+  "LINEA A": {
+    "domingo": {
+      "hora_pico": 18,
+      "pasajeros_pico": 18352,
+      "horas_tranquilas": [
+        9,
+        10,
+        11
+      ],
+      "reduccion_vs_pico_pct": 36.5
+    },
+    "habil": {
+      "hora_pico": 17,
+      "pasajeros_pico": 74981,
+      "horas_tranquilas": [
+        9,
+        10,
+        11
+      ],
+      "reduccion_vs_pico_pct": 68.5
+    },
+    "sabado": {
+      "hora_pico": 12,
+      "pasajeros_pico": 42712,
+      "horas_tranquilas": [
+        9,
+        10,
+        11
+      ],
+      "reduccion_vs_pico_pct": 46.0
+    }
+  },
+  "LINEA B": {
+    "domingo": {
+      "hora_pico": 18,
+      "pasajeros_pico": 3014,
+      "horas_tranquilas": [
+        9,
+        10,
+        15
+      ],
+      "reduccion_vs_pico_pct": 26.6
+    },
+    "habil": {
+      "hora_pico": 17,
+      "pasajeros_pico": 9605,
+      "horas_tranquilas": [
+        9,
+        10,
+        11
+      ],
+      "reduccion_vs_pico_pct": 60.5
+    },
+    "sabado": {
+      "hora_pico": 12,
+      "pasajeros_pico": 6232,
+      "horas_tranquilas": [
+        9,
+        10,
+        11
+      ],
+      "reduccion_vs_pico_pct": 38.1
+    }
+  },
+  "LINEA H": {
+    "domingo": {
+      "hora_pico": 9,
+      "pasajeros_pico": 121,
+      "horas_tranquilas": [
+        13,
+        14,
+        15
+      ],
+      "reduccion_vs_pico_pct": 36.4
+    },
+    "habil": {
+      "hora_pico": 6,
+      "pasajeros_pico": 483,
+      "horas_tranquilas": [
+        14,
+        15,
+        16
+      ],
+      "reduccion_vs_pico_pct": 84.9
+    },
+    "sabado": {
+      "hora_pico": 6,
+      "pasajeros_pico": 332,
+      "horas_tranquilas": [
+        14,
+        15,
+        16
+      ],
+      "reduccion_vs_pico_pct": 71.4
+    }
+  },
+  "LINEA J": {
+    "domingo": {
+      "hora_pico": 9,
+      "pasajeros_pico": 907,
+      "horas_tranquilas": [
+        13,
+        14,
+        15
+      ],
+      "reduccion_vs_pico_pct": 35.5
+    },
+    "habil": {
+      "hora_pico": 6,
+      "pasajeros_pico": 2347,
+      "horas_tranquilas": [
+        13,
+        14,
+        15
+      ],
+      "reduccion_vs_pico_pct": 77.6
+    },
+    "sabado": {
+      "hora_pico": 6,
+      "pasajeros_pico": 1770,
+      "horas_tranquilas": [
+        14,
+        15,
+        16
+      ],
+      "reduccion_vs_pico_pct": 61.6
+    }
+  },
+  "LINEA K": {
+    "domingo": {
+      "hora_pico": 16,
+      "pasajeros_pico": 1282,
+      "horas_tranquilas": [
+        9,
+        10,
+        11
+      ],
+      "reduccion_vs_pico_pct": 25.5
+    },
+    "habil": {
+      "hora_pico": 6,
+      "pasajeros_pico": 2544,
+      "horas_tranquilas": [
+        13,
+        14,
+        15
+      ],
+      "reduccion_vs_pico_pct": 68.2
+    },
+    "sabado": {
+      "hora_pico": 6,
+      "pasajeros_pico": 2344,
+      "horas_tranquilas": [
+        13,
+        14,
+        15
+      ],
+      "reduccion_vs_pico_pct": 54.7
+    }
+  },
+  "LINEA L": {
+    "domingo": {
+      "hora_pico": 17,
+      "pasajeros_pico": 521,
+      "horas_tranquilas": [
+        9,
+        10,
+        14
+      ],
+      "reduccion_vs_pico_pct": 41.3
+    },
+    "habil": {
+      "hora_pico": 17,
+      "pasajeros_pico": 195,
+      "horas_tranquilas": [
+        9,
+        10,
+        14
+      ],
+      "reduccion_vs_pico_pct": 32.8
+    },
+    "sabado": {
+      "hora_pico": 17,
+      "pasajeros_pico": 341,
+      "horas_tranquilas": [
+        9,
+        10,
+        14
+      ],
+      "reduccion_vs_pico_pct": 35.2
+    }
+  },
+  "LINEA M": {
+    "domingo": {
+      "hora_pico": 18,
+      "pasajeros_pico": 425,
+      "horas_tranquilas": [
+        9,
+        10,
+        11
+      ],
+      "reduccion_vs_pico_pct": 37.4
+    },
+    "habil": {
+      "hora_pico": 18,
+      "pasajeros_pico": 1083,
+      "horas_tranquilas": [
+        9,
+        10,
+        11
+      ],
+      "reduccion_vs_pico_pct": 72.6
+    },
+    "sabado": {
+      "hora_pico": 6,
+      "pasajeros_pico": 659,
+      "horas_tranquilas": [
+        9,
+        10,
+        11
+      ],
+      "reduccion_vs_pico_pct": 48.6
+    }
+  },
+  "LINEA O": {
+    "domingo": {
+      "hora_pico": 17,
+      "pasajeros_pico": 420,
+      "horas_tranquilas": [
+        9,
+        11,
+        15
+      ],
+      "reduccion_vs_pico_pct": 33.8
+    },
+    "habil": {
+      "hora_pico": 7,
+      "pasajeros_pico": 1528,
+      "horas_tranquilas": [
+        10,
+        11,
+        14
+      ],
+      "reduccion_vs_pico_pct": 54.8
+    },
+    "sabado": {
+      "hora_pico": 7,
+      "pasajeros_pico": 996,
+      "horas_tranquilas": [
+        10,
+        15,
+        16
+      ],
+      "reduccion_vs_pico_pct": 41.9
+    }
+  },
+  "LINEA P": {
+    "domingo": {
+      "hora_pico": 9,
+      "pasajeros_pico": 692,
+      "horas_tranquilas": [
+        14,
+        15,
+        16
+      ],
+      "reduccion_vs_pico_pct": 14.9
+    },
+    "habil": {
+      "hora_pico": 6,
+      "pasajeros_pico": 2979,
+      "horas_tranquilas": [
+        13,
+        14,
+        15
+      ],
+      "reduccion_vs_pico_pct": 78.4
+    },
+    "sabado": {
+      "hora_pico": 6,
+      "pasajeros_pico": 1752,
+      "horas_tranquilas": [
+        14,
+        15,
+        16
+      ],
+      "reduccion_vs_pico_pct": 58.6
+    }
+  },
+  "LINEA T-A": {
+    "domingo": {
+      "hora_pico": 18,
+      "pasajeros_pico": 1829,
+      "horas_tranquilas": [
+        9,
+        10,
+        11
+      ],
+      "reduccion_vs_pico_pct": 28.8
+    },
+    "habil": {
+      "hora_pico": 17,
+      "pasajeros_pico": 5050,
+      "horas_tranquilas": [
+        9,
+        10,
+        11
+      ],
+      "reduccion_vs_pico_pct": 57.7
+    },
+    "sabado": {
+      "hora_pico": 12,
+      "pasajeros_pico": 3479,
+      "horas_tranquilas": [
+        9,
+        10,
+        11
+      ],
+      "reduccion_vs_pico_pct": 36.5
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "filas_crudas": 601180,
+  "filas_limpias": 557157,
+  "descartadas_sin_fecha": 0,
+  "descartadas_pasajeros_nulos": 44023,
+  "descartadas_negativos": 0,
+  "fecha_min": "2019-01-01",
+  "fecha_max": "2026-07-31",
+  "lineas": [
+    "LINEA 1",
+    "LINEA 2",
+    "LINEA A",
+    "LINEA B",
+    "LINEA H",
+    "LINEA J",
+    "LINEA K",
+    "LINEA L",
+    "LINEA M",
+    "LINEA O",
+    "LINEA P",
+    "LINEA T-A"
+  ],
+  "horas": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+  ],
+  "columnas": {
+    "fecha": "dia de operacion",
+    "linea": "linea de servicio (normalizada a mayusculas sin tildes)",
+    "hora": "inicio de la franja horaria (4 = 4:00-4:59)",
+    "pasajeros": "viajeros que acuden al sistema en esa franja",
+    "tipo_dia": "habil / sabado / domingo (sin festivos)"
+  }
+}
