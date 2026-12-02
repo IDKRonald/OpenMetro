@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Est, Linea } from "./Mapa";
 import EstacionCombo, { type Grupo } from "./EstacionCombo";
 import LineaBadge from "./LineaBadge";
+import Tomy, { type RutaTomy } from "./Tomy";
 
 const Mapa = dynamic(() => import("./Mapa"), {
   ssr: false,
@@ -90,6 +91,14 @@ export default function App({ lineas, estaciones, grupos, hallazgos, corte, colo
     setTab("ruta");
     if (!origen || (origen && destino)) { setOrigen(n); setDestino(""); setRuta(null); }
     else if (n !== origen) { setDestino(n); buscar(origen, n); }
+  }
+
+  // Cuando Tomy calcula una ruta, el formulario y el mapa muestran exactamente esa ruta.
+  function usarRutaDeTomy(r: RutaTomy) {
+    setOrigen(r.origen); setDestino(r.destino); setDia(r.tipo_dia); setHora(r.hora); setModo(r.modo);
+    setRuta(r as unknown as Ruta);
+    const primera = (r.pasos as Paso[] | undefined)?.find((p) => p.linea)?.linea;
+    if (primera) setLineaVer(primera);
   }
 
   function intercambiar() {
@@ -236,7 +245,8 @@ export default function App({ lineas, estaciones, grupos, hallazgos, corte, colo
 
             {/* Asistente */}
             <div role="tabpanel" id="panel-asistente" aria-labelledby="tab-asistente" hidden={tab !== "asistente"} className="p-4 sm:p-5">
-              <Chat onRuta={(r) => setRuta(r)} verRuta={() => setTab("ruta")} />
+              <Tomy contexto={{ dia, hora, modo, origen, destino }} onRuta={usarRutaDeTomy} verRuta={() => setTab("ruta")}
+                verHoras={(l, d) => { setLineaVer(l); setDia(d); setTab("horas"); }} />
             </div>
           </div>
 
@@ -407,75 +417,6 @@ function Grafica({ serie, hora, tranquilas, pico, diaTxt }: {
         <tbody>{serie.map((s) => <tr key={s.hora}><th scope="row">{fmtHora(s.hora)}</th><td>{fmtNum(s.pasajeros)}</td></tr>)}</tbody>
       </table></div>
     </figure>
-  );
-}
-
-const EJEMPLOS = [
-  "Voy en silla de ruedas de Niquía a Oriente el martes, ¿a qué hora me conviene?",
-  "¿Cuándo hay menos gente en el cable K un sábado?",
-];
-
-function Chat({ onRuta, verRuta }: { onRuta: (r: Ruta) => void; verRuta: () => void }) {
-  const [msgs, setMsgs] = useState<{ role: "user" | "assistant"; content: string; ruta?: boolean }[]>([]);
-  const [txt, setTxt] = useState("");
-  const [cargando, setCargando] = useState(false);
-  const fin = useRef<HTMLDivElement>(null);
-  useEffect(() => { fin.current?.scrollIntoView({ block: "nearest" }); }, [msgs, cargando]);
-
-  async function enviar(texto: string) {
-    if (!texto.trim() || cargando) return;
-    const nuevos = [...msgs, { role: "user" as const, content: texto }];
-    setMsgs(nuevos); setTxt(""); setCargando(true);
-    try {
-      const r = await (await fetch("/api/chat", { method: "POST", body: JSON.stringify({ mensajes: nuevos.map(({ role, content }) => ({ role, content })) }) })).json();
-      setMsgs([...nuevos, { role: "assistant", content: r.texto, ruta: !!r.ruta }]);
-      if (r.ruta) onRuta(r.ruta);
-    } catch { setMsgs([...nuevos, { role: "assistant", content: "No pude responder. Intenta de nuevo." }]); }
-    setCargando(false);
-  }
-
-  return (
-    <section aria-labelledby="t-chat" className="space-y-4">
-      <div>
-        <h2 id="t-chat" className="text-2xl font-semibold tracking-tight">Pregúntale al asistente</h2>
-        <p className="mt-1 text-[0.95rem] text-suave">Responde con los datos del Metro. No inventa cifras.</p>
-      </div>
-      {msgs.length === 0 && (
-        <div className="space-y-2">
-          {EJEMPLOS.map((e) => (
-            <button key={e} type="button" onClick={() => enviar(e)}
-              className="block w-full rounded-xl border border-borde p-3 text-left text-[0.95rem] transition hover:border-borde-fuerte hover:bg-superficie">
-              {e}
-            </button>
-          ))}
-        </div>
-      )}
-      <div aria-live="polite" className="space-y-3">
-        {msgs.map((m, i) => (
-          <div key={i} className={`anim-aparecer flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-            <div className={`max-w-[88%] rounded-2xl px-4 py-3 text-[0.95rem] leading-relaxed ${m.role === "user" ? "rounded-br-md bg-metro-suave" : "rounded-bl-md bg-superficie"}`}>
-              <span className="sr-only">{m.role === "user" ? "Tú dijiste:" : "Asistente:"}</span>
-              <p className="whitespace-pre-line">{m.content}</p>
-              {m.ruta && (
-                <button type="button" onClick={verRuta} className="mt-2 text-sm font-semibold text-metro-oscuro underline underline-offset-2">
-                  Ver la ruta paso a paso
-                </button>
-              )}
-            </div>
-          </div>
-        ))}
-        {cargando && <p className="text-sm text-suave">El asistente está escribiendo…</p>}
-        <div ref={fin} />
-      </div>
-      <form onSubmit={(e) => { e.preventDefault(); enviar(txt); }} className="flex items-center gap-2 rounded-2xl border border-borde-fuerte bg-white p-1.5 pl-4 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-foreground">
-        <label htmlFor="pregunta" className="sr-only">Tu pregunta</label>
-        <input id="pregunta" value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="Escribe tu pregunta" autoComplete="off"
-          className="h-11 min-w-0 flex-1 bg-transparent focus:outline-none focus-visible:outline-none" />
-        <button disabled={cargando || !txt.trim()} className="h-11 rounded-xl bg-metro px-4 font-semibold text-foreground transition hover:bg-metro-hover disabled:bg-superficie disabled:text-suave">
-          Enviar
-        </button>
-      </form>
-    </section>
   );
 }
 

@@ -7,7 +7,7 @@
 ## Qué hace
 1. **Calcula rutas** entre dos estaciones: la más rápida o la de **menos aglomeración** a la hora elegida.
 2. **Recomienda horas tranquilas** por línea y tipo de día, con la afluencia por hora.
-3. **Asistente con IA (Gemini)** que responde en lenguaje natural. *La IA no inventa cifras*: solo elige qué función llamar (`calcular_ruta`, `recomendar_horas`, `info_linea`) y redacta; todos los números salen de funciones deterministas en `web/lib/metro.ts`.
+3. **Tomy, el asistente con IA (Gemini)**, responde en lenguaje natural. *La IA no inventa cifras*: solo elige qué función llamar (`calcular_ruta`, `recomendar_horas`, `afluencia_hora`, `info_linea`, `buscar_estacion`) y redacta; todos los números salen de funciones deterministas en `web/lib/metro.ts`. Tomy conoce lo que la persona eligió en la app (estaciones, día y hora), y cuando calcula una ruta la muestra en el mapa y en la pestaña Ruta.
 4. Interfaz accesible y minimalista: buscador de estaciones con nombres reales agrupados por línea (patrón *combobox* de WAI-ARIA, se usa con teclado y lector de pantalla), botón de texto grande, contraste AA, foco visible, enlace "saltar al buscador", tabla oculta con los datos del gráfico, regiones `aria-live` y animaciones que se apagan con `prefers-reduced-motion`.
 
 ## Hallazgos
@@ -54,8 +54,13 @@ python construir_red.py raw/metro_sistema_estacion.geojson raw/Lineas_Sistema_Me
 cp out/*.json ../web/data/
 cd ../web && npm install && npm run dev
 ```
-Variable de entorno (opcional, para el asistente): `GOOGLE_GENERATIVE_AI_API_KEY` (llave gratuita de Google AI Studio). Nunca se sube al repositorio.
+**Llave de Gemini para Tomy** (opcional; sin ella la app funciona y Tomy avisa que no está configurado):
+```bash
+cd web && cp .env.example .env.local   # en Windows: copy .env.example .env.local
+# abre .env.local y pon GEMINI_API_KEY=<tu llave de https://aistudio.google.com/apikey>
+```
+La llave solo la lee el servidor (`web/app/api/chat/route.ts`); nunca llega al navegador ni se sube a git (`.env*` está en `.gitignore`). En Vercel se pone en *Settings → Environment Variables*. `GEMINI_MODEL` permite cambiar el modelo (por defecto `gemini-3.5-flash-lite`). El servidor limita a 10 preguntas por minuto por persona para cuidar la cuota gratuita.
 
 ## Cómo usamos la IA
 - **Claude Code** (agente de programación): se usó para escribir los scripts de limpieza y de red, para la lógica de rutas y para la interfaz. Cada resultado se revisó contra los datos reales.
-- **Gemini 2.5 Flash** (en la app): llama a herramientas deterministas; no calcula ni inventa cifras.
+- **Gemini** (Tomy, en la app; `gemini-3.5-flash-lite` por defecto): llama a herramientas deterministas; no calcula ni inventa cifras. Las instrucciones y herramientas de Tomy están en `web/lib/tomy.ts`.

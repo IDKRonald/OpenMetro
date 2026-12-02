@@ -1,68 +1,85 @@
-import { google } from "@ai-sdk/google";
-import { generateText, stepCountIs, tool } from "ai";
+// Ruta del servidor para Tomy. La llave de Gemini vive solo aqui (variable de entorno), nunca en el navegador.
+import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import { APICallError, generateText, stepCountIs } from "ai";
 import { z } from "zod";
-import { calcularRuta, infoLinea, recomendarHoras, FECHA_CORTE, NOTA_ACCESIBILIDAD } from "@/lib/metro";
+import { herramientas, instrucciones, limpiarContexto, type Resultado } from "@/lib/tomy";
 
 export const maxDuration = 30;
 
-const dia = z.enum(["habil", "sabado", "domingo"]).describe("habil = lunes a viernes");
+const MODELO = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+const LLAVE = process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY;
 
-const SISTEMA = `Eres el asistente de "Metro sin Barreras", para personas con discapacidad, movilidad reducida,
-adultos mayores o acompañantes que usan el Sistema Metro de Medellín.
-Reglas:
-- NUNCA inventes cifras, horas, tiempos ni estaciones: usa SOLO lo que devuelven las herramientas. Si una herramienta
-  devuelve error o no hay dato, dilo.
-- Para rutas usa calcular_ruta. Por defecto modo "tranquilo" (menos aglomeración); "rapido" si piden lo más rápido.
-- Si no dicen día u hora, asume día hábil y pregunta o sugiere horas tranquilas con recomendar_horas.
-- Responde en español claro, frases cortas, máximo 120 palabras, sin tablas ni markdown complejo (puede leerse con lector de pantalla).
-- Cita la fuente al final en una línea: "Fuente: datos abiertos del Metro de Medellín (corte ${FECHA_CORTE})."
-- Sobre accesibilidad solo puedes afirmar: "${NOTA_ACCESIBILIDAD}" No afirmes qué estaciones tienen ascensor.
-- El "nivel de presión" es un índice relativo de demanda frente a capacidad, no un porcentaje de ocupación.`;
+const TOMAS = "boff, Tomás era un gran ser humano, todo un chad";
+
+const Cuerpo = z.object({
+  mensajes: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string() })).min(1).max(40),
+  contexto: z.unknown().optional(),
+});
+
+// Limite sencillo por IP para cuidar la cuota gratuita de Gemini (por instancia del servidor).
+const VENTANA_MS = 60_000;
+const MAX_POR_VENTANA = 10;
+const visitas = new Map<string, number[]>();
+function permitido(ip: string) {
+  const ahora = Date.now();
+  const v = (visitas.get(ip) ?? []).filter((t) => ahora - t < VENTANA_MS);
+  if (v.length >= MAX_POR_VENTANA) { visitas.set(ip, v); return false; }
+  v.push(ahora);
+  visitas.set(ip, v);
+  if (visitas.size > 5000) visitas.clear();
+  return true;
+}
+
+const responder = (texto: string, extra: Record<string, unknown> = {}, status = 200) =>
+  Response.json({ texto, ...extra }, { status });
 
 export async function POST(req: Request) {
-  if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
-    return Response.json({ texto: "El asistente no está configurado (falta la llave de Gemini). Usa el buscador de rutas." });
+  if (!LLAVE) {
+    return responder("Tomy todavía no está configurado en este servidor. Mientras tanto, puedes usar el buscador de rutas.",
+      { configurado: false });
   }
-  const { mensajes } = (await req.json()) as { mensajes: { role: "user" | "assistant"; content: string }[] };
-  const herramientasUsadas: string[] = [];
-  let ruta: unknown = null;
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  if (!permitido(ip)) {
+    return responder("Me hiciste muchas preguntas seguidas. Espera un minuto y vuelve a intentarlo, por favor.", {}, 429);
+  }
+
+  let cuerpo: z.infer<typeof Cuerpo>;
   try {
+    cuerpo = Cuerpo.parse(await req.json());
+  } catch {
+    return responder("No entendí la pregunta. Intenta escribirla de nuevo.", {}, 400);
+  }
+
+  // Solo los ultimos mensajes, recortados, y la conversacion siempre empieza por la persona.
+  const mensajes = cuerpo.mensajes.slice(-10).map((m) => ({ role: m.role, content: m.content.slice(0, 1000) }));
+  while (mensajes.length && mensajes[0].role !== "user") mensajes.shift();
+  if (!mensajes.length) return responder("No entendí la pregunta. Intenta escribirla de nuevo.", {}, 400);
+
+  // Easter egg: si preguntan por Tomás, respuesta fija (no gasta cuota de Gemini).
+  const ultima = mensajes[mensajes.length - 1].content.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (/\btomas\b/.test(ultima)) return responder(TOMAS);
+
+  const resultado: Resultado = { herramientas: [], ruta: null, horas: null };
+  try {
+    const google = createGoogleGenerativeAI({ apiKey: LLAVE });
     const r = await generateText({
-      model: google("gemini-2.5-flash"),
-      system: SISTEMA,
-      messages: (mensajes ?? []).slice(-10).map((m) => ({ role: m.role, content: String(m.content).slice(0, 1000) })),
-      stopWhen: stepCountIs(5),
-      tools: {
-        calcular_ruta: tool({
-          description: "Calcula la ruta entre dos estaciones del Sistema Metro con tiempos y nivel de aglomeración.",
-          inputSchema: z.object({
-            origen: z.string(), destino: z.string(), tipo_dia: dia,
-            hora: z.number().int().min(4).max(23).describe("hora de salida, 24h"),
-            modo: z.enum(["tranquilo", "rapido"]),
-          }),
-          execute: async (a) => {
-            herramientasUsadas.push("calcular_ruta");
-            const x = calcularRuta(a.origen, a.destino, a.tipo_dia, a.hora, a.modo);
-            if (!("error" in x)) ruta = x;
-            if ("error" in x) return x;
-            return { ...x, coordenadas: undefined };
-          },
-        }),
-        recomendar_horas: tool({
-          description: "Horas con menos pasajeros y hora pico de una línea (A, B, T, H, J, K, L, M, P, 1, 2, O).",
-          inputSchema: z.object({ linea: z.string(), tipo_dia: dia }),
-          execute: async (a) => { herramientasUsadas.push("recomendar_horas"); return recomendarHoras(a.linea, a.tipo_dia); },
-        }),
-        info_linea: tool({
-          description: "Información de una línea: estaciones, frecuencia en hora pico, capacidad.",
-          inputSchema: z.object({ linea: z.string() }),
-          execute: async (a) => { herramientasUsadas.push("info_linea"); return infoLinea(a.linea); },
-        }),
-      },
+      model: google(MODELO),
+      system: instrucciones(limpiarContexto(cuerpo.contexto)),
+      messages: mensajes,
+      tools: herramientas(resultado),
+      stopWhen: stepCountIs(6),
+      maxRetries: 1,
+      temperature: 0.3,
     });
-    return Response.json({ texto: r.text, herramientas: herramientasUsadas, ruta });
+    const texto = r.text.trim() ||
+      "No logré armar una respuesta. ¿Puedes decirme la estación de origen, la de destino y a qué hora quieres viajar?";
+    return responder(texto, { herramientas: resultado.herramientas, ruta: resultado.ruta, horas: resultado.horas });
   } catch (e) {
-    console.error(e);
-    return Response.json({ texto: "El asistente no está disponible en este momento. Usa el buscador de rutas." }, { status: 200 });
+    const codigo = APICallError.isInstance(e) ? e.statusCode : undefined;
+    console.error("[tomy]", codigo ?? "", e instanceof Error ? e.message : e);
+    if (codigo === 429) {
+      return responder("Tomy está atendiendo a mucha gente en este momento. Intenta de nuevo en un minuto, o usa el buscador de rutas.");
+    }
+    return responder("Tomy no está disponible en este momento. Puedes usar el buscador de rutas mientras tanto.");
   }
 }
