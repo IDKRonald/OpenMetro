@@ -70,7 +70,8 @@ export function herramientas(r: Resultado) {
   const uso = (n: string) => { r.herramientas.push(n); };
   return {
     calcular_ruta: tool({
-      description: "Calcula la ruta entre dos estaciones con tiempo total, transbordos y nivel de gente en cada tramo.",
+      description: "Calcula la ruta entre dos estaciones con tiempo total (incluye la espera del tren según la hora y el sentido), " +
+        "dirección de cada tren, transbordos y nivel de gente en cada tramo. Lo que es estimado viene en `supuestos`; dilo si preguntan por la precisión.",
       inputSchema: z.object({ origen: z.string(), destino: z.string(), tipo_dia: dia, hora, modo: z.enum(["tranquilo", "rapido"]) }),
       execute: async (a) => {
         uso("calcular_ruta");

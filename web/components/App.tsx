@@ -16,8 +16,9 @@ type Modo = "tranquilo" | "rapido";
 type Paso = {
   tipo: string; linea?: string; nombreLinea?: string; desde: string; hasta: string; estaciones: number; minutos: number;
   nivel?: string; linea_desde?: string; linea_hacia?: string; metros?: number;
+  direccion?: string; espera?: number; trenes_dejar_pasar?: number; intervalo?: number;
 };
-type Ruta = { error?: string; origen: string; destino: string; minutos_totales: number; transbordos: number; pasos: Paso[]; coordenadas: [number, number][]; nota: string };
+type Ruta = { error?: string; origen: string; destino: string; minutos_totales: number; minutos_espera?: number; minutos_hora_pico?: number; transbordos: number; pasos: Paso[]; coordenadas: [number, number][]; nota: string; supuestos?: string[] };
 export type Afl = Record<string, Record<Dia, { serie: { hora: number; pasajeros: number }[]; rec: { hora_pico?: number; horas_tranquilas?: number[]; reduccion_vs_pico_pct?: number; error?: string } }>>;
 type Info = Record<string, { tipo: string; extremos: string }>;
 
@@ -332,6 +333,12 @@ function Resultado({ ruta, colores, info, hora, diaTxt, modo }: {
           <p className="mt-0.5 text-3xl font-semibold tracking-tight">
             {ruta.minutos_totales} <span className="text-lg font-medium">min</span>
           </p>
+          {ruta.minutos_espera != null && ruta.minutos_espera > 0 && (
+            <p className="text-sm text-suave">
+              Incluye ~{ruta.minutos_espera} min esperando el tren
+              {ruta.minutos_hora_pico ? <> y ~{ruta.minutos_hora_pico} min extra por hora pico</> : null}
+            </p>
+          )}
           <p className="text-sm text-suave">
             {ruta.transbordos === 0 ? "Sin transbordos" : `${ruta.transbordos} transbordo${ruta.transbordos === 1 ? "" : "s"}`} · {fmtHora(hora)}, {diaTxt}
           </p>
@@ -373,6 +380,14 @@ function Resultado({ ruta, colores, info, hora, diaTxt, modo }: {
               <div className="min-w-0 flex-1 pb-3">
                 <p className="text-sm text-suave"><span className="sr-only">Toma la </span>{info[p.linea!]?.tipo} {p.linea}</p>
                 <p className="font-semibold">Sube en {p.desde}</p>
+                {p.direccion && <p className="text-sm">Dirección {p.direccion}</p>}
+                {p.espera != null && p.intervalo != null && (
+                  <p className="mt-1 text-sm text-suave">
+                    Espera ~{Math.max(1, p.espera)} min
+                    {p.intervalo >= 1 ? <> · pasa cada ~{Math.round(p.intervalo)} min</> : null}
+                    {p.trenes_dejar_pasar ? <> · <span className="font-medium text-foreground">puede que debas dejar pasar {p.trenes_dejar_pasar} {p.trenes_dejar_pasar === 1 ? "tren lleno" : "trenes llenos"}</span></> : null}
+                  </p>
+                )}
                 <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-suave">
                   <span>{p.estaciones} {p.estaciones === 1 ? "parada" : "paradas"} · {p.minutos} min</span>
                   {(
@@ -387,7 +402,17 @@ function Resultado({ ruta, colores, info, hora, diaTxt, modo }: {
           );
         })}
       </ol>
-      <p className="border-t border-borde px-4 py-3 text-xs leading-relaxed text-suave">{ruta.nota}</p>
+      <div className="border-t border-borde px-4 py-3 text-xs leading-relaxed text-suave">
+        <p>{ruta.nota}</p>
+        {ruta.supuestos?.length ? (
+          <details className="mt-2">
+            <summary className="cursor-pointer font-medium text-foreground underline underline-offset-2">Qué parte del tiempo es estimada</summary>
+            <ul className="mt-1.5 list-disc space-y-1 pl-4">
+              {ruta.supuestos.map((s) => <li key={s}>{s}</li>)}
+            </ul>
+          </details>
+        ) : null}
+      </div>
     </article>
   );
 }

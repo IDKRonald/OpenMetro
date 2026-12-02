@@ -21,6 +21,7 @@
 |---|---|---|---|
 | Metro de Medellín, Datos Abiertos: *Afluencia Metro 2019–2026* (xlsx) | Pasajeros por línea, día y hora | CC BY-SA 4.0 | 31/07/2026 |
 | Metro de Medellín: capas *Estaciones Sistema Metro* y *Líneas Sistema Metro* (GeoJSON) | Red y mapa | CC BY-SA 4.0 | Descarga 01/12/2026 |
+| Metro de Medellín: GTFS (horarios programados) | Trenes por hora, por sentido y por estación | Citar la fuente | 31/12/2024 |
 | Metro de Medellín: lámina *Datos del Sistema* | Tiempo de recorrido, frecuencia y capacidad por línea | Citar la fuente | 16/06/2021 |
 | Metro de Medellín: *Mapa Metro* | Nota de accesibilidad | Citar la fuente | — |
 | OpenStreetMap | Mapa base | ODbL | — |
@@ -38,19 +39,30 @@
   - Une en un solo nodo los puntos de ambos sentidos de cada estación.
   - Ordena las estaciones a lo largo del trazado.
   - Reparte el tiempo oficial de recorrido de cada línea según la distancia.
-  - Transbordo = mismo nombre a menos de 700 m, o menos de 250 m entre estaciones: cuesta 3 min de caminata más la mitad de la frecuencia en hora pico.
+  - Transbordo = mismo nombre a menos de 700 m, o menos de 250 m entre estaciones.
+- `web/lib/metro.ts` (al calcular cada ruta, según día, hora y sentido):
+  - Subir a un tren (en el origen o tras un transbordo de 3 min de caminata) cuesta medio intervalo entre trenes **a esa hora, en ese sentido y en esa estación**, según el GTFS (solo cuentan los trenes que llegan hasta donde te bajas).
+  - Hora pico: 15 s más por estación cuando el tren va lleno (presión ≥ 1,2; proporcional desde 0,6).
+  - Los tramos tienen dirección: el mismo tramo puede pesar distinto de ida y de vuelta según la hora.
+  - Si el sentido va por encima de su capacidad, se suma la espera de dejar pasar 1 o 2 trenes.
 
 **Supuestos y limitaciones:**
 - Los festivos cuentan como día hábil.
 - La afluencia es por línea, no por estación.
 - La presión compara entradas en ambos sentidos con la capacidad por sentido.
 - Los tiempos son estimados.
+- Frecuencias: GTFS programado del Metro (`data/procesar_gtfs.py` → `web/data/frecuencias.json`), vigente del 31/12/2015 al 31/12/2024. Puede no reflejar cambios posteriores. Si una línea no tiene GTFS, el intervalo se estima: frecuencia pico × √(afluencia pico del día hábil ÷ afluencia de esa hora), con tope de 3 veces.
+- Los tiempos de recorrido del GTFS no se usan: el patrón principal de la Línea A da 28 min de Niquía a La Estrella y el del tranvía 10 min, muy por debajo de los oficiales (42 y 19 min) y de los otros patrones del mismo archivo.
+- Hora pico: no hay una medición publicada para Medellín. Los 15 s por estación salen de los tiempos de parada medidos en hora pico en la línea Victoria de Londres: 36–49 s en estaciones concurridas, menos de 35 s en las de poca gente (Tortainchai, Wong, Winslett y Fujiyama, *Transportation Research Record* 2676(3), 2022).
+- No hay afluencia por sentido. Se supone viaje pendular: lunes a viernes de 5 a 9 a. m. el sentido hacia el centro (San Antonio) lleva 30 % más que el promedio y el contrario 30 % menos; de 4 a 7 p. m. al revés.
+- La carga por sentido es un supuesto; las frecuencias por sentido sí son del GTFS (p. ej. en la tarde salen más trenes de Poblado hacia el norte que de Caribe hacia el sur).
 
 ## Cómo correrlo
 ```bash
 cd data && pip install pandas openpyxl xlrd
 python limpiar_afluencia.py raw/Afluencia_20*.xlsx
 python construir_red.py raw/metro_sistema_estacion.geojson raw/Lineas_Sistema_Metro.geojson out/horas_por_linea.json
+python procesar_gtfs.py raw/gtfs out/red.json   # GTFS descomprimido en raw/gtfs
 cp out/*.json ../web/data/
 cd ../web && npm install && npm run dev
 ```
