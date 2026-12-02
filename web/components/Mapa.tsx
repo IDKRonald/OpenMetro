@@ -1,16 +1,48 @@
 "use client";
 import { useEffect, useRef } from "react";
-import maplibregl, { type GeoJSONSource } from "maplibre-gl";
+import maplibregl, { type ExpressionSpecification, type GeoJSONSource, type SymbolLayerSpecification } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 export type Linea = { linea: string; color: string; coords: [number, number][][] };
-export type Est = { nombre: string; lineas: string[]; lon: number; lat: number };
+export type Punto = { lineas: string[]; lon: number; lat: number; grupo?: number };
+export type Est = { nombre: string; lineas: string[]; lon: number; lat: number; puntos?: Punto[] };
 
 const reducirMovimiento = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export default function Mapa({ lineas, estaciones, ruta, origen, destino, onEstacion }: {
-  lineas: Linea[]; estaciones: Est[]; ruta: [number, number][] | null; origen: string; destino: string; onEstacion: (n: string) => void;
+// Las lineas de cada estacion van como texto "|A|K|P|" para poder preguntar en el mapa si pasa una linea.
+const marcaLineas = (ls: string[]) => `|${ls.join("|")}|`;
+const listaLineas = (ls: string[]) => (ls.length > 1 ? `${ls.slice(0, -1).join(", ")} y ${ls[ls.length - 1]}` : ls[0]);
+
+/** Une las plataformas de un trasbordo con el arbol mas corto (2 plataformas: 1 tramo; 3: 2 tramos). */
+function conectores(p: Punto[]): [number, number][][] {
+  if (p.length < 2) return [];
+  const dentro = [0];
+  const tramos: [number, number][][] = [];
+  const d = (a: Punto, b: Punto) => (a.lon - b.lon) ** 2 + (a.lat - b.lat) ** 2;
+  while (dentro.length < p.length) {
+    let mejor: [number, number] = [0, 0];
+    let min = Infinity;
+    for (const i of dentro) p.forEach((q, j) => {
+      if (!dentro.includes(j) && d(p[i], q) < min) { min = d(p[i], q); mejor = [i, j]; }
+    });
+    dentro.push(mejor[1]);
+    tramos.push(mejor.map((k) => [p[k].lon, p[k].lat] as [number, number]));
+  }
+  return tramos;
+}
+
+// Tamaños compartidos: el conector de trasbordo mide lo mismo que el circulo, asi se ve como una sola pieza.
+const RADIO_TRASBORDO = { z10: 3.5, z15: 7 };
+const BORDE = { z10: 1, z15: 2 };
+const radioEst: ExpressionSpecification = ["interpolate", ["linear"], ["zoom"],
+  10, ["case", ["get", "transbordo"], RADIO_TRASBORDO.z10, 2.2], 15, ["case", ["get", "transbordo"], RADIO_TRASBORDO.z15, 5]];
+
+export default function Mapa({ lineas, estaciones, ruta, origen, destino, lineaResaltada = null, onEstacion }: {
+  lineas: Linea[]; estaciones: Est[]; ruta: [number, number][] | null; origen: string; destino: string;
+  /** Linea que se destaca (pestaña Horas tranquilas); las demas se atenuan. */
+  lineaResaltada?: string | null;
+  onEstacion: (n: string) => void;
 }) {
   const div = useRef<HTMLDivElement>(null);
   const mapa = useRef<maplibregl.Map | null>(null);
@@ -23,6 +55,8 @@ export default function Mapa({ lineas, estaciones, ruta, origen, destino, onEsta
       container: div.current,
       style: {
         version: 8,
+        // Las transiciones de color y opacidad duran 0 si la persona pidio reducir el movimiento.
+        transition: { duration: reducirMovimiento() ? 0 : 450, delay: 0 },
         glyphs: "https://fonts.openmaptiles.org/{fontstack}/{range}.pbf",
         sources: { osm: { type: "raster", tileSize: 256, tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
           attribution: "© OpenStreetMap" } },
@@ -39,7 +73,7 @@ export default function Mapa({ lineas, estaciones, ruta, origen, destino, onEsta
 
     m.on("load", () => {
       m.addSource("lineas", { type: "geojson", data: { type: "FeatureCollection", features: lineas.map((l) => ({
-        type: "Feature", properties: { color: l.color }, geometry: { type: "MultiLineString", coordinates: l.coords } })) } });
+        type: "Feature", properties: { linea: l.linea, color: l.color }, geometry: { type: "MultiLineString", coordinates: l.coords } })) } });
       m.addLayer({ id: "lineas-borde", type: "line", source: "lineas", layout: { "line-cap": "round", "line-join": "round" },
         paint: { "line-color": "#ffffff", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 4, 15, 9] } });
       m.addLayer({ id: "lineas", type: "line", source: "lineas", layout: { "line-cap": "round", "line-join": "round" },
@@ -51,20 +85,48 @@ export default function Mapa({ lineas, estaciones, ruta, origen, destino, onEsta
       m.addLayer({ id: "ruta", type: "line", source: "ruta", layout: { "line-cap": "round", "line-join": "round" },
         paint: { "line-color": "#65bc4b", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 3.5, 15, 7] } });
 
+      // Un punto por plataforma. Si las plataformas de un trasbordo estan separadas, un conector blanco
+      // con borde negro las une (como en los mapas del Metro) y el nombre se escribe una sola vez.
+      // Cada "grupo" es una estacion fisica; dos estaciones que solo comparten nombre no se unen.
+      const grupos = estaciones.flatMap((e) => {
+        const ps = e.puntos ?? [{ lineas: e.lineas, lon: e.lon, lat: e.lat }];
+        return [...new Set(ps.map((p) => p.grupo ?? 0))].map((g) => {
+          const qs = ps.filter((p) => (p.grupo ?? 0) === g);
+          return { nombre: e.nombre, puntos: qs, lineas: [...new Set(qs.flatMap((p) => p.lineas))] };
+        });
+      });
+      const puntosEst: GeoJSON.Feature[] = grupos.flatMap((g) => g.puntos.map((p) => ({
+        type: "Feature" as const, properties: { nombre: g.nombre, transbordo: g.lineas.length > 1, lineas: marcaLineas(g.lineas) },
+        geometry: { type: "Point" as const, coordinates: [p.lon, p.lat] } })));
+      const tramos: GeoJSON.Feature[] = grupos.flatMap((g) => conectores(g.puntos).map((c) => ({
+        type: "Feature" as const, properties: { nombre: g.nombre, lineas: marcaLineas(g.lineas) },
+        geometry: { type: "LineString" as const, coordinates: c } })));
+      // Un solo nombre por estacion, debajo de su plataforma mas al sur para no tapar el conector.
+      const nombres: GeoJSON.Feature[] = grupos.map((g) => {
+        const p = g.puntos.reduce((a, b) => (b.lat < a.lat ? b : a));
+        return { type: "Feature" as const, properties: { nombre: g.nombre, lineas: marcaLineas(g.lineas) },
+          geometry: { type: "Point" as const, coordinates: [p.lon, p.lat] } };
+      });
+      m.addSource("est", { type: "geojson", data: { type: "FeatureCollection", features: puntosEst } });
+      m.addSource("est-con", { type: "geojson", data: { type: "FeatureCollection", features: tramos } });
       // Las etiquetas van en fuentes aparte: si no cargan las tipografias del mapa, los puntos se siguen viendo.
-      const datosEst: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: estaciones.map((e) => ({
-        type: "Feature", properties: { nombre: e.nombre, transbordo: e.lineas.length > 1 },
-        geometry: { type: "Point", coordinates: [e.lon, e.lat] } })) };
-      m.addSource("est", { type: "geojson", data: datosEst });
-      m.addSource("est-lbl", { type: "geojson", data: datosEst });
+      m.addSource("est-lbl", { type: "geojson", data: { type: "FeatureCollection", features: nombres } });
+      const anchoCon = (extra: number): ExpressionSpecification => ["interpolate", ["linear"], ["zoom"],
+        10, 2 * RADIO_TRASBORDO.z10 + extra * BORDE.z10, 15, 2 * RADIO_TRASBORDO.z15 + extra * BORDE.z15];
+      m.addLayer({ id: "est-con-borde", type: "line", source: "est-con", layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": "#171717", "line-width": anchoCon(2) } });
       m.addLayer({ id: "est", type: "circle", source: "est", paint: {
-        "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, ["case", ["get", "transbordo"], 3.5, 2.2], 15, ["case", ["get", "transbordo"], 7, 5]],
-        "circle-color": "#ffffff", "circle-stroke-color": "#171717",
-        "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 10, 1, 15, 2] } });
-      m.addLayer({ id: "est-txt", type: "symbol", source: "est-lbl", minzoom: 13, layout: {
-        "text-field": ["get", "nombre"], "text-size": 12.5, "text-font": ["Open Sans Semibold"], "text-offset": [0, 1], "text-anchor": "top",
-        "text-optional": true },
-        paint: { "text-color": "#171717", "text-halo-color": "#ffffff", "text-halo-width": 1.6 } });
+        "circle-radius": radioEst, "circle-color": "#ffffff", "circle-stroke-color": "#171717",
+        "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 10, BORDE.z10, 15, BORDE.z15] } });
+      // El relleno blanco del conector va encima de los circulos: tapa sus bordes internos y queda una sola pieza.
+      m.addLayer({ id: "est-con", type: "line", source: "est-con", layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": "#ffffff", "line-width": anchoCon(0) } });
+      const etiqueta: SymbolLayerSpecification["layout"] = { "text-field": ["get", "nombre"], "text-size": 12.5, "text-font": ["Open Sans Semibold"],
+        "text-offset": [0, 1], "text-anchor": "top", "text-optional": true };
+      const halo = { "text-color": "#171717", "text-halo-color": "#ffffff", "text-halo-width": 1.6 };
+      m.addLayer({ id: "est-txt", type: "symbol", source: "est-lbl", minzoom: 13, layout: etiqueta, paint: halo });
+      // Con una linea resaltada, sus estaciones se nombran desde cualquier zoom (capa encima: gana el espacio).
+      m.addLayer({ id: "est-txt-sel", type: "symbol", source: "est-lbl", layout: { ...etiqueta, visibility: "none" }, paint: halo });
 
       m.addSource("marcas", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       m.addSource("marcas-lbl", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
@@ -75,44 +137,76 @@ export default function Mapa({ lineas, estaciones, ruta, origen, destino, onEsta
         "text-field": ["get", "nombre"], "text-size": 13.5, "text-font": ["Open Sans Semibold"], "text-offset": [0, 1.2], "text-anchor": "top" },
         paint: { "text-color": "#171717", "text-halo-color": "#ffffff", "text-halo-width": 2 } });
 
-      m.on("click", "est", (e) => { const n = e.features?.[0]?.properties?.nombre; if (n) cb.current(n); });
-      m.on("mousemove", "est", (e) => {
-        m.getCanvas().style.cursor = "pointer";
-        const f = e.features?.[0];
-        if (f) popup.setLngLat((f.geometry as GeoJSON.Point).coordinates as [number, number]).setText(f.properties.nombre).addTo(m);
-      });
-      m.on("mouseleave", "est", () => { m.getCanvas().style.cursor = ""; popup.remove(); });
+      for (const capa of ["est", "est-con"]) {
+        m.on("click", capa, (e) => { const n = e.features?.[0]?.properties?.nombre; if (n) cb.current(n); });
+        m.on("mousemove", capa, (e) => {
+          m.getCanvas().style.cursor = "pointer";
+          const n: string | undefined = e.features?.[0]?.properties?.nombre;
+          if (!n) return;
+          const ls = String(e.features?.[0]?.properties?.lineas ?? "").split("|").filter(Boolean);
+          popup.setLngLat(e.lngLat).setText(ls.length > 1 ? `${n} · trasbordo entre ${listaLineas(ls)}` : n).addTo(m);
+        });
+        m.on("mouseleave", capa, () => { m.getCanvas().style.cursor = ""; popup.remove(); });
+      }
       m.fire("listo");
     });
     return () => { popup.remove(); m.remove(); };
   }, [lineas, estaciones]);
 
-  // Ruta y marcadores de origen/destino
+  // Ruta, marcadores de origen/destino y linea resaltada
   useEffect(() => {
     const m = mapa.current;
     if (!m) return;
     const pintar = () => {
       if (!m.getSource("ruta")) return;
+      const sel = lineaResaltada;
+      const verRuta = !sel && !!ruta?.length;
       (m.getSource("ruta") as GeoJSONSource).setData({ type: "FeatureCollection", features: ruta ? [{
         type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ruta } }] : [] });
-      m.setPaintProperty("lineas", "line-opacity", ruta ? 0.3 : 1);
-      const marcas = ([["origen", origen], ["destino", destino]] as const)
+      const marcas = sel ? [] : ([["origen", origen], ["destino", destino]] as const)
         .map(([tipo, n]) => ({ tipo, e: estaciones.find((x) => x.nombre === n) }))
         .filter((x) => x.e)
         .map(({ tipo, e }) => ({ type: "Feature" as const, properties: { tipo, nombre: e!.nombre },
           geometry: { type: "Point" as const, coordinates: ruta?.length ? (tipo === "origen" ? ruta[0] : ruta[ruta.length - 1]) : [e!.lon, e!.lat] } }));
       (m.getSource("marcas") as GeoJSONSource).setData({ type: "FeatureCollection", features: marcas });
       (m.getSource("marcas-lbl") as GeoJSONSource).setData({ type: "FeatureCollection", features: marcas });
+      for (const capa of ["ruta", "ruta-borde"]) m.setLayoutProperty(capa, "visibility", verRuta ? "visible" : "none");
+
+      // Resaltado: la linea elegida se engruesa y todo lo que no es de ella se desvanece.
+      const enSel: ExpressionSpecification = ["in", `|${sel}|`, ["get", "lineas"]];
+      const esSel: ExpressionSpecification = ["==", ["get", "linea"], sel ?? ""];
+      m.setPaintProperty("lineas", "line-opacity", sel ? ["case", esSel, 1, 0.14] : verRuta ? 0.3 : 1);
+      m.setPaintProperty("lineas-borde", "line-opacity", sel ? ["case", esSel, 1, 0.3] : 1);
+      m.setPaintProperty("lineas", "line-width", sel
+        ? ["interpolate", ["linear"], ["zoom"], 10, ["case", esSel, 4, 2.2], 15, ["case", esSel, 8, 5.5]]
+        : ["interpolate", ["linear"], ["zoom"], 10, 2.2, 15, 5.5]);
+      m.setPaintProperty("lineas-borde", "line-width", sel
+        ? ["interpolate", ["linear"], ["zoom"], 10, ["case", esSel, 6.5, 4], 15, ["case", esSel, 12, 9]]
+        : ["interpolate", ["linear"], ["zoom"], 10, 4, 15, 9]);
+      const op = sel ? ["case", enSel, 1, 0.2] as ExpressionSpecification : 1;
+      for (const [capa, props] of [["est", ["circle-opacity", "circle-stroke-opacity"]], ["est-con", ["line-opacity"]],
+        ["est-con-borde", ["line-opacity"]], ["est-txt", ["text-opacity"]]] as const)
+        for (const p of props) m.setPaintProperty(capa, p, op);
+      // Un solo nombre por estacion: el de la marca de origen/destino reemplaza al de la estacion.
+      const conMarca: ExpressionSpecification = ["!", ["in", ["get", "nombre"], ["literal", marcas.map((x) => x.properties.nombre)]]];
+      m.setFilter("est-txt", sel ? ["all", conMarca, ["!", enSel]] : conMarca);
+      m.setFilter("est-txt-sel", sel ? enSel : null);
+      m.setLayoutProperty("est-txt-sel", "visibility", sel ? "visible" : "none");
+
       const duracion = reducirMovimiento() ? 0 : 700;
-      if (ruta?.length) {
-        const b = ruta.reduce((bb, c) => bb.extend(c), new maplibregl.LngLatBounds(ruta[0], ruta[0]));
-        m.fitBounds(b, { padding: 70, maxZoom: 14, duration: duracion });
-      } else if (marcas.length === 1 && !destino) {
+      const encuadrar = (cs: [number, number][], maxZoom: number) => {
+        const b = cs.reduce((bb, c) => bb.extend(c), new maplibregl.LngLatBounds(cs[0], cs[0]));
+        m.fitBounds(b, { padding: 60, maxZoom, duration: duracion });
+      };
+      const lineaSel = sel ? lineas.find((l) => l.linea === sel)?.coords.flat() : null;
+      if (lineaSel?.length) encuadrar(lineaSel, 14.5);
+      else if (verRuta) encuadrar(ruta!, 14);
+      else if (!sel && marcas.length === 1 && !destino) {
         m.easeTo({ center: marcas[0].geometry.coordinates as [number, number], zoom: Math.max(m.getZoom(), 12.5), duration: duracion });
       }
     };
     if (m.getSource("ruta")) pintar(); else m.once("listo", pintar);
-  }, [ruta, origen, destino, estaciones]);
+  }, [ruta, origen, destino, estaciones, lineas, lineaResaltada]);
 
   return (
     <>

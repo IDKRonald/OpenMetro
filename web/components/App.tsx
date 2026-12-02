@@ -263,7 +263,13 @@ export default function App({ lineas, estaciones, grupos, hallazgos, corte, colo
 
         <section id="mapa" aria-label="Mapa" className="relative scroll-mt-2 h-[55vh] border-t border-borde lg:h-auto lg:border-t-0">
           <Mapa lineas={lineas} estaciones={estaciones} ruta={ruta && !ruta.error ? ruta.coordenadas : null}
-            origen={origen} destino={destino} onEstacion={tocarEstacion} />
+            origen={origen} destino={destino} lineaResaltada={tab === "horas" ? lineaVer : null} onEstacion={tocarEstacion} />
+          {tab === "horas" && (
+            <p key={lineaVer} className="anim-aparecer pointer-events-none absolute left-3 top-3 z-10 flex max-w-[calc(100%-4.5rem)] items-center gap-2 rounded-full border border-borde bg-white/95 py-1 pl-1 pr-3 text-sm shadow-suave">
+              <LineaBadge linea={lineaVer} color={colores[lineaVer]} />
+              <span className="truncate"><span className="font-semibold">{info[lineaVer].tipo} {lineaVer}</span> · {info[lineaVer].extremos}</span>
+            </p>
+          )}
         </section>
       </main>
     </div>
