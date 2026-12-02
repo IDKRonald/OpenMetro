@@ -49,6 +49,25 @@ export const COLOR_LINEA: Record<string, string> = {
   L: "#8b5a1e", M: "#6f2c91", P: "#e30613", "1": "#00707f", "2": "#5fa8ae", O: "#ef8f8f",
 };
 
+/** Orden de presentacion: metro, tranvia, cables, Metroplus y bus. */
+export const ORDEN_LINEAS = ["A", "B", "T", "H", "J", "K", "L", "M", "P", "1", "2", "O"];
+
+/** Nombre corto y extremos de cada linea, para la interfaz. */
+export const LINEA_INFO: Record<string, { tipo: string; extremos: string }> = {
+  A: { tipo: "Metro", extremos: "Niquía – La Estrella" },
+  B: { tipo: "Metro", extremos: "San Antonio – San Javier" },
+  T: { tipo: "Tranvía", extremos: "San Antonio – Oriente" },
+  H: { tipo: "Metrocable", extremos: "Oriente – Villa Sierra" },
+  J: { tipo: "Metrocable", extremos: "San Javier – La Aurora" },
+  K: { tipo: "Metrocable", extremos: "Acevedo – Santo Domingo" },
+  L: { tipo: "Metrocable", extremos: "Santo Domingo – Arví" },
+  M: { tipo: "Metrocable", extremos: "Miraflores – 13 de Noviembre" },
+  P: { tipo: "Metrocable", extremos: "Acevedo – El Progreso" },
+  "1": { tipo: "Metroplús", extremos: "U. de Medellín – Parque Aranjuez" },
+  "2": { tipo: "Metroplús", extremos: "U. de Medellín – Parque Aranjuez" },
+  O: { tipo: "Bus", extremos: "Caribe – La Palma" },
+};
+
 const claveLinea = (c: string) => `LINEA ${c === "T" ? "T-A" : c}`;
 const norm = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/\s+/g, " ").trim();
@@ -64,7 +83,19 @@ export function estacionesUnicas() {
     if (e) e.lineas.push(n.linea);
     else m.set(k, { nombre: n.nombre, lineas: [n.linea], lon: n.lon, lat: n.lat });
   }
+  const pos = (l: string) => ORDEN_LINEAS.indexOf(l);
+  for (const e of m.values()) e.lineas.sort((a, b) => pos(a) - pos(b));
   return [...m.values()].sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+}
+
+/** Estaciones de cada linea en el orden del recorrido (para el buscador agrupado). */
+export function estacionesPorLinea(): { linea: string; estaciones: string[] }[] {
+  const nombre = new Map(NODOS.map((n) => [n.id, n.nombre]));
+  return ORDEN_LINEAS.map((l) => {
+    const tramos = ARISTAS.filter((a) => a.tipo === "viaje" && a.linea === l);
+    const ids = tramos.length ? [tramos[0].a, ...tramos.map((a) => a.b)] : NODOS.filter((n) => n.linea === l).map((n) => n.id);
+    return { linea: l, estaciones: [...new Set(ids.map((id) => nombre.get(id)!))] };
+  }).filter((g) => g.estaciones.length);
 }
 
 /** Busca una estacion por nombre aproximado (para el asistente). */
@@ -133,6 +164,7 @@ export function calcularRuta(origen: string, destino: string, td: TipoDia, hora:
   const pasos: {
     tipo: "viaje" | "transbordo"; linea?: string; nombreLinea?: string; desde: string; hasta: string;
     estaciones: number; minutos: number; presion?: number | null; nivel?: string;
+    linea_desde?: string; linea_hacia?: string; metros?: number;
   }[] = [];
   for (const a of camino) {
     const ult = pasos[pasos.length - 1];
@@ -143,8 +175,8 @@ export function calcularRuta(origen: string, destino: string, td: TipoDia, hora:
       pasos.push({ tipo: "viaje", linea: a.linea, nombreLinea: NOMBRE_LINEA[a.linea!], desde: nodo(a.a).nombre,
         hasta: nodo(a.b).nombre, estaciones: 1, minutos: a.min, presion: p, nivel: nivelPresion(p) });
     } else {
-      pasos.push({ tipo: "transbordo", desde: `${nodo(a.a).nombre} (${a.a.split(":")[0]})`,
-        hasta: `${nodo(a.b).nombre} (${a.b.split(":")[0]})`, estaciones: 0, minutos: a.min });
+      pasos.push({ tipo: "transbordo", desde: nodo(a.a).nombre, hasta: nodo(a.b).nombre,
+        linea_desde: nodo(a.a).linea, linea_hacia: nodo(a.b).linea, metros: a.metros, estaciones: 0, minutos: a.min });
     }
   }
   pasos.forEach((p) => (p.minutos = Math.round(p.minutos)));

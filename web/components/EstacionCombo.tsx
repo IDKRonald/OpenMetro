@@ -1,0 +1,203 @@
+"use client";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import LineaBadge from "./LineaBadge";
+
+export type Grupo = { linea: string; estaciones: string[] };
+type Opcion = { nombre: string; grupo?: string };
+
+const sinTildes = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+
+/**
+ * Buscador de estaciones (patron "combobox" de WAI-ARIA 1.2).
+ * Sin texto: lista agrupada por linea en el orden del recorrido. Con texto: coincidencias sin importar tildes.
+ */
+export default function EstacionCombo({ etiqueta, valor, onCambio, grupos, lineasDe, colores, tipos, marcador, placeholder }: {
+  etiqueta: string;
+  valor: string;
+  onCambio: (nombre: string) => void;
+  grupos: Grupo[];
+  lineasDe: Record<string, string[]>;
+  colores: Record<string, string>;
+  tipos: Record<string, { tipo: string; extremos: string }>;
+  marcador: "origen" | "destino";
+  placeholder: string;
+}) {
+  const id = useId();
+  const [texto, setTexto] = useState(valor);
+  const [escribiendo, setEscribiendo] = useState(false);
+  const [abierto, setAbierto] = useState(false);
+  const [activo, setActivo] = useState(-1);
+  const input = useRef<HTMLInputElement>(null);
+  const lista = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { if (!escribiendo) setTexto(valor); }, [valor, escribiendo]);
+
+  const q = escribiendo ? sinTildes(texto) : "";
+  const opciones: Opcion[] = useMemo(() => {
+    if (!q) return grupos.flatMap((g) => g.estaciones.map((nombre) => ({ nombre, grupo: g.linea })));
+    const todos = Object.keys(lineasDe);
+    const empieza = todos.filter((n) => sinTildes(n).startsWith(q) || sinTildes(n).split(/[\s-]+/).some((p) => p.startsWith(q)));
+    const contiene = todos.filter((n) => !empieza.includes(n) && sinTildes(n).includes(q));
+    const orden = (a: string, b: string) => a.localeCompare(b, "es");
+    return [...empieza.sort(orden), ...contiene.sort(orden)].map((nombre) => ({ nombre }));
+  }, [q, grupos, lineasDe]);
+
+  useEffect(() => {
+    if (activo < 0 || !lista.current) return;
+    lista.current.querySelector(`#${CSS.escape(`${id}-o${activo}`)}`)?.scrollIntoView({ block: "nearest" });
+  }, [activo, id]);
+
+  function elegir(o: Opcion) {
+    onCambio(o.nombre);
+    setTexto(o.nombre);
+    setEscribiendo(false);
+    setAbierto(false);
+    setActivo(-1);
+  }
+
+  function cerrar() {
+    setAbierto(false);
+    setEscribiendo(false);
+    setActivo(-1);
+    setTexto(valor);
+  }
+
+  function abrir() {
+    setAbierto(true);
+    if (!escribiendo) {
+      const i = opciones.findIndex((o) => o.nombre === valor);
+      setActivo(i);
+    }
+  }
+
+  function tecla(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!abierto) { abrir(); return; }
+      const n = opciones.length;
+      if (!n) return;
+      setActivo((a) => (e.key === "ArrowDown" ? (a + 1) % n : (a <= 0 ? n - 1 : a - 1)));
+    } else if (e.key === "Enter") {
+      if (abierto && activo >= 0 && opciones[activo]) { e.preventDefault(); elegir(opciones[activo]); }
+      else if (abierto && opciones.length === 1) { e.preventDefault(); elegir(opciones[0]); }
+    } else if (e.key === "Escape") {
+      if (abierto) { e.preventDefault(); cerrar(); }
+      else if (texto) { e.preventDefault(); setTexto(""); setEscribiendo(true); }
+    } else if (e.key === "Tab") {
+      if (abierto) cerrar();
+    }
+  }
+
+  const ref = { origen: "Origen", destino: "Destino" }[marcador];
+  let i = -1;
+  const opcionUI = (o: Opcion) => {
+    i++;
+    const idx = i;
+    const sel = o.nombre === valor;
+    const otras = (lineasDe[o.nombre] ?? []).filter((l) => l !== o.grupo);
+    return (
+      <div key={`${o.grupo ?? "x"}-${o.nombre}`} id={`${id}-o${idx}`} role="option" aria-selected={sel}
+        onMouseDown={(e) => e.preventDefault()} onClick={() => elegir(o)} onMouseMove={() => activo !== idx && setActivo(idx)}
+        className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-[0.95rem] ${idx === activo ? "bg-metro-suave" : ""}`}>
+        {o.grupo ? (
+          <span aria-hidden="true" className="relative flex h-full w-3 justify-center">
+            <span className="h-2.5 w-2.5 rounded-full border-2 bg-white" style={{ borderColor: colores[o.grupo] }} />
+          </span>
+        ) : null}
+        <span className="min-w-0 flex-1 truncate">{resaltar(o.nombre, q)}</span>
+        <span className="flex items-center gap-1">
+          {(o.grupo ? otras : lineasDe[o.nombre] ?? []).map((l) => (
+            <LineaBadge key={l} linea={l} color={colores[l]} size="sm" />
+          ))}
+          {(o.grupo ? otras : lineasDe[o.nombre] ?? []).length > 0 && (
+            <span className="sr-only">
+              {o.grupo ? ", también " : ", "}
+              {(o.grupo ? otras : lineasDe[o.nombre]).map((l) => `línea ${l}`).join(", ")}
+            </span>
+          )}
+        </span>
+        {sel && <Check />}
+      </div>
+    );
+  };
+
+  return (
+    <div className="relative">
+      <label htmlFor={`${id}-in`} className="sr-only">{etiqueta}</label>
+      <div className="flex items-center gap-3 rounded-2xl px-3 focus-within:shadow-[inset_0_0_0_2px_var(--foreground)]">
+        <span aria-hidden="true" className="flex w-4 justify-center">
+          {marcador === "origen"
+            ? <span className="h-3 w-3 rounded-full border-[3px] border-foreground bg-white" />
+            : <span className="h-3 w-3 rounded-[3px] bg-foreground" />}
+        </span>
+        <input
+          ref={input}
+          id={`${id}-in`}
+          type="text"
+          role="combobox"
+          aria-expanded={abierto}
+          aria-controls={`${id}-lb`}
+          aria-autocomplete="list"
+          aria-activedescendant={abierto && activo >= 0 ? `${id}-o${activo}` : undefined}
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="search"
+          placeholder={placeholder}
+          value={texto}
+          onChange={(e) => { setTexto(e.target.value); setEscribiendo(true); setAbierto(true); setActivo(e.target.value ? 0 : -1); }}
+          onClick={() => (abierto ? null : abrir())}
+          onKeyDown={tecla}
+          onBlur={() => abierto ? cerrar() : escribiendo && cerrar()}
+          className="h-14 min-w-0 flex-1 bg-transparent text-[1.05rem] font-medium placeholder:font-normal placeholder:text-suave focus:outline-none"
+        />
+        {valor && !escribiendo && (
+          <button type="button" onClick={() => { onCambio(""); setTexto(""); setEscribiendo(true); setAbierto(true); input.current?.focus(); }}
+            className="-mr-1 flex h-9 w-9 items-center justify-center rounded-full text-suave hover:bg-superficie hover:text-foreground"
+            aria-label={`Borrar ${ref.toLowerCase()}`}>
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+          </button>
+        )}
+      </div>
+
+      {abierto && (
+        <div ref={lista} id={`${id}-lb`} role="listbox" aria-label={`Estaciones para ${ref.toLowerCase()}`}
+          className="lista-estaciones anim-desplegar absolute inset-x-0 top-full z-30 mt-2 max-h-[min(22rem,55vh)] overflow-y-auto rounded-xl border border-borde bg-white p-1.5 shadow-suave">
+          {opciones.length === 0 && (
+            <p className="px-3 py-4 text-suave">No hay estaciones con “{texto}”.</p>
+          )}
+          {q
+            ? opciones.map(opcionUI)
+            : grupos.map((g) => (
+              <div key={g.linea} role="group" aria-labelledby={`${id}-g${g.linea}`} className="pb-1">
+                <div id={`${id}-g${g.linea}`} className="sticky top-0 z-10 flex items-center gap-2 bg-white/95 px-3 pb-1.5 pt-2.5 backdrop-blur">
+                  <LineaBadge linea={g.linea} color={colores[g.linea]} size="sm" />
+                  <span className="text-[0.8rem] font-semibold text-foreground">{tipos[g.linea]?.tipo} {g.linea}</span>
+                  <span className="truncate text-[0.8rem] text-suave">{tipos[g.linea]?.extremos}</span>
+                </div>
+                {g.estaciones.map((nombre) => opcionUI({ nombre, grupo: g.linea }))}
+              </div>
+            ))}
+        </div>
+      )}
+      <p className="sr-only" aria-live="polite">
+        {abierto && q ? `${opciones.length} ${opciones.length === 1 ? "estación" : "estaciones"}` : ""}
+      </p>
+    </div>
+  );
+}
+
+function resaltar(nombre: string, q: string) {
+  if (!q) return nombre;
+  const i = sinTildes(nombre).indexOf(q);
+  if (i < 0) return nombre;
+  return (<>{nombre.slice(0, i)}<strong className="font-semibold text-metro-oscuro">{nombre.slice(i, i + q.length)}</strong>{nombre.slice(i + q.length)}</>);
+}
+
+function Check() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" className="shrink-0 text-metro-oscuro">
+      <path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}

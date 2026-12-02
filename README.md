@@ -8,7 +8,7 @@
 1. **Calcula rutas** entre dos estaciones: la más rápida o la de **menos aglomeración** a la hora elegida.
 2. **Recomienda horas tranquilas** por línea y tipo de día, con la afluencia por hora.
 3. **Asistente con IA (Gemini)** que responde en lenguaje natural. *La IA no inventa cifras*: solo elige qué función llamar (`calcular_ruta`, `recomendar_horas`, `info_linea`) y redacta; todos los números salen de funciones deterministas en `web/lib/metro.ts`.
-4. Interfaz accesible: selectores nativos (compatibles con lectores de pantalla), botón de texto grande, alto contraste, foco visible, enlace "saltar al buscador", tabla oculta con los datos del gráfico y regiones `aria-live`.
+4. Interfaz accesible y minimalista: buscador de estaciones con nombres reales agrupados por línea (patrón *combobox* de WAI-ARIA, se usa con teclado y lector de pantalla), botón de texto grande, contraste AA, foco visible, enlace "saltar al buscador", tabla oculta con los datos del gráfico, regiones `aria-live` y animaciones que se apagan con `prefers-reduced-motion`.
 
 ## Hallazgos
 - En día hábil, la **línea A** lleva **68,5 % menos pasajeros a las 10:00** que en su hora pico (17:00): 23.654 frente a 74.981 por hora, en promedio de 2025–2026.
@@ -34,10 +34,11 @@
   - La hoja del archivo de 2023 se llama "Afluencia_2022".
   - Resultado: 557.157 registros limpios.
 - `construir_red.py`:
+  - Limpia el nombre de cada estación desde el campo `label` ("Estación Acevedo (Línea A)" → "Acevedo"; "Parada Barrio Pilarica CL 73 x CR 72A" → "Pilarica"). El campo `estacion` es un código numérico, no un nombre.
   - Une en un solo nodo los puntos de ambos sentidos de cada estación.
   - Ordena las estaciones a lo largo del trazado.
   - Reparte el tiempo oficial de recorrido de cada línea según la distancia.
-  - Transbordo = mismo código o nombre, o menos de 250 m entre estaciones: cuesta 3 min de caminata más la mitad de la frecuencia en hora pico.
+  - Transbordo = mismo nombre a menos de 700 m, o menos de 250 m entre estaciones: cuesta 3 min de caminata más la mitad de la frecuencia en hora pico.
 
 **Supuestos y limitaciones:**
 - Los festivos cuentan como día hábil.

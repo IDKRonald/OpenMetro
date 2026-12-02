@@ -1,6 +1,6 @@
 {
  "fuente": "Metro de Medellin: capas Estaciones y Lineas Sistema Metro (CC BY-SA 4.0); lamina Datos del Sistema (16/06/2021)",
- "accesibilidad": "Segun el mapa oficial del Metro: todas las estaciones cuentan con al menos un ingreso accesible.",
+ "accesibilidad": "Según el mapa oficial del Metro, todas las estaciones cuentan con al menos un ingreso accesible.",
  "lineas": {
   "A": {
    "modo": "Metro",
@@ -77,1008 +77,904 @@
  },
  "nodos": [
   {
-   "id": "A:4",
-   "nombre": "4",
+   "id": "A:ACEVEDO",
+   "nombre": "Acevedo",
    "linea": "A",
    "modo": "Metro",
    "lon": -75.558556,
    "lat": 6.299943
   },
   {
-   "id": "A:5",
-   "nombre": "5",
+   "id": "A:TRICENTENARIO",
+   "nombre": "Tricentenario",
    "linea": "A",
    "modo": "Metro",
    "lon": -75.564717,
    "lat": 6.290315
   },
   {
-   "id": "A:6",
-   "nombre": "6",
+   "id": "A:CARIBE",
+   "nombre": "Caribe",
    "linea": "A",
    "modo": "Metro",
    "lon": -75.569405,
    "lat": 6.278327
   },
   {
-   "id": "A:7",
-   "nombre": "7",
+   "id": "A:UNIVERSIDAD",
+   "nombre": "Universidad",
    "linea": "A",
    "modo": "Metro",
    "lon": -75.565828,
    "lat": 6.269433
   },
   {
-   "id": "A:8",
-   "nombre": "8",
+   "id": "A:HOSPITAL",
+   "nombre": "Hospital",
    "linea": "A",
    "modo": "Metro",
    "lon": -75.563335,
    "lat": 6.26392
   },
   {
-   "id": "A:9",
-   "nombre": "9",
+   "id": "A:PRADO",
+   "nombre": "Prado",
    "linea": "A",
    "modo": "Metro",
    "lon": -75.566172,
    "lat": 6.25685
   },
   {
-   "id": "A:10",
-   "nombre": "10",
+   "id": "A:PARQUE BERRIO",
+   "nombre": "Parque Berrío",
    "linea": "A",
    "modo": "Metro",
    "lon": -75.568236,
    "lat": 6.250502
   },
   {
-   "id": "A:11",
-   "nombre": "11",
+   "id": "A:SAN ANTONIO",
+   "nombre": "San Antonio",
    "linea": "A",
    "modo": "Metro",
    "lon": -75.569703,
    "lat": 6.247195
   },
   {
-   "id": "B:22",
-   "nombre": "22",
+   "id": "B:CISNEROS",
+   "nombre": "Cisneros",
    "linea": "B",
    "modo": "Metro",
    "lon": -75.575152,
    "lat": 6.249054
   },
   {
-   "id": "A:12",
-   "nombre": "12",
+   "id": "A:ALPUJARRA",
+   "nombre": "Alpujarra",
    "linea": "A",
    "modo": "Metro",
    "lon": -75.571425,
    "lat": 6.242917
   },
   {
-   "id": "A:13",
-   "nombre": "13",
+   "id": "A:EXPOSICIONES",
+   "nombre": "Exposiciones",
    "linea": "A",
    "modo": "Metro",
    "lon": -75.573164,
    "lat": 6.23842
   },
   {
-   "id": "A:14",
-   "nombre": "14",
+   "id": "A:INDUSTRIALES",
+   "nombre": "Industriales",
    "linea": "A",
    "modo": "Metro",
    "lon": -75.575619,
    "lat": 6.230091
   },
   {
-   "id": "A:15",
-   "nombre": "15",
+   "id": "A:POBLADO",
+   "nombre": "Poblado",
    "linea": "A",
    "modo": "Metro",
    "lon": -75.578096,
    "lat": 6.212178
   },
   {
-   "id": "A:16",
-   "nombre": "16",
+   "id": "A:AGUACATALA",
+   "nombre": "Aguacatala",
    "linea": "A",
    "modo": "Metro",
    "lon": -75.58181,
    "lat": 6.19392
   },
   {
-   "id": "B:23",
-   "nombre": "23",
+   "id": "B:SURAMERICANA",
+   "nombre": "Suramericana",
    "linea": "B",
    "modo": "Metro",
    "lon": -75.582942,
    "lat": 6.252984
   },
   {
-   "id": "B:24",
-   "nombre": "24",
+   "id": "B:ESTADIO",
+   "nombre": "Estadio",
    "linea": "B",
    "modo": "Metro",
    "lon": -75.588256,
    "lat": 6.253336
   },
   {
-   "id": "B:25",
-   "nombre": "25",
+   "id": "B:FLORESTA",
+   "nombre": "Floresta",
    "linea": "B",
    "modo": "Metro",
    "lon": -75.597744,
    "lat": 6.258709
   },
   {
-   "id": "B:26",
-   "nombre": "26",
+   "id": "B:SANTA LUCIA",
+   "nombre": "Santa Lucía",
    "linea": "B",
    "modo": "Metro",
    "lon": -75.603746,
    "lat": 6.258088
   },
   {
-   "id": "B:27",
-   "nombre": "27",
+   "id": "B:SAN JAVIER",
+   "nombre": "San Javier",
    "linea": "B",
    "modo": "Metro",
    "lon": -75.613664,
    "lat": 6.256781
   },
   {
-   "id": "A:3",
-   "nombre": "3",
+   "id": "A:MADERA",
+   "nombre": "Madera",
    "linea": "A",
    "modo": "Metro",
    "lon": -75.555324,
    "lat": 6.315877
   },
   {
-   "id": "A:2",
-   "nombre": "2",
+   "id": "A:BELLO",
+   "nombre": "Bello",
    "linea": "A",
    "modo": "Metro",
    "lon": -75.553635,
    "lat": 6.330098
   },
   {
-   "id": "A:1",
-   "nombre": "1",
+   "id": "A:NIQUIA",
+   "nombre": "Niquía",
    "linea": "A",
    "modo": "Metro",
    "lon": -75.544287,
    "lat": 6.337827
   },
   {
-   "id": "A:17",
-   "nombre": "17",
+   "id": "A:AYURA",
+   "nombre": "Ayurá",
    "linea": "A",
    "modo": "Metro",
    "lon": -75.586064,
    "lat": 6.186162
   },
   {
-   "id": "A:18",
-   "nombre": "18",
+   "id": "A:ENVIGADO",
+   "nombre": "Envigado",
    "linea": "A",
    "modo": "Metro",
    "lon": -75.597065,
    "lat": 6.174686
   },
   {
-   "id": "A:19",
-   "nombre": "19",
+   "id": "A:ITAGUI",
+   "nombre": "Itaguí",
    "linea": "A",
    "modo": "Metro",
    "lon": -75.606863,
    "lat": 6.162894
   },
   {
-   "id": "A:20",
-   "nombre": "20",
+   "id": "A:SABANETA",
+   "nombre": "Sabaneta",
    "linea": "A",
    "modo": "Metro",
    "lon": -75.616242,
    "lat": 6.157689
   },
   {
-   "id": "A:21",
-   "nombre": "21",
+   "id": "A:LA ESTRELLA",
+   "nombre": "La Estrella",
    "linea": "A",
    "modo": "Metro",
    "lon": -75.626363,
    "lat": 6.152784
   },
   {
-   "id": "B:11",
-   "nombre": "11",
+   "id": "B:SAN ANTONIO",
+   "nombre": "San Antonio",
    "linea": "B",
    "modo": "Metro",
    "lon": -75.569728,
    "lat": 6.247202
   },
   {
-   "id": "L:35",
-   "nombre": "35",
+   "id": "L:ARVI",
+   "nombre": "Arví",
    "linea": "L",
    "modo": "Cable",
    "lon": -75.502972,
    "lat": 6.281546
   },
   {
-   "id": "K:33",
-   "nombre": "33",
+   "id": "K:SANTO DOMINGO",
+   "nombre": "Santo Domingo",
    "linea": "K",
    "modo": "Cable",
    "lon": -75.541727,
    "lat": 6.293159
   },
   {
-   "id": "K:32",
-   "nombre": "32",
+   "id": "K:POPULAR",
+   "nombre": "Popular",
    "linea": "K",
    "modo": "Cable",
    "lon": -75.548141,
    "lat": 6.295123
   },
   {
-   "id": "K:31",
-   "nombre": "31",
+   "id": "K:ANDALUCIA",
+   "nombre": "Andalucía",
    "linea": "K",
    "modo": "Cable",
    "lon": -75.551897,
    "lat": 6.296272
   },
   {
-   "id": "J:28",
-   "nombre": "28",
+   "id": "J:JUAN XXIII",
+   "nombre": "Juan XXIII",
    "linea": "J",
    "modo": "Cable",
    "lon": -75.613703,
    "lat": 6.265677
   },
   {
-   "id": "J:29",
-   "nombre": "29",
+   "id": "J:VALLEJUELOS",
+   "nombre": "Vallejuelos",
    "linea": "J",
    "modo": "Cable",
    "lon": -75.614017,
    "lat": 6.275361
   },
   {
-   "id": "J:30",
-   "nombre": "30",
+   "id": "J:LA AURORA",
+   "nombre": "La Aurora",
    "linea": "J",
    "modo": "Cable",
    "lon": -75.614203,
    "lat": 6.281093
   },
   {
-   "id": "M:81",
-   "nombre": "81",
+   "id": "M:13 DE NOVIEMBRE",
+   "nombre": "13 de Noviembre",
    "linea": "M",
    "modo": "Cable",
    "lon": -75.541395,
    "lat": 6.247615
   },
   {
-   "id": "H:91",
-   "nombre": "91",
+   "id": "H:VILLA SIERRA",
+   "nombre": "Villa Sierra",
    "linea": "H",
    "modo": "Cable",
    "lon": -75.528679,
    "lat": 6.234875
   },
   {
-   "id": "M:80",
-   "nombre": "80",
+   "id": "M:EL PINAL",
+   "nombre": "El Pinal",
    "linea": "M",
    "modo": "Cable",
    "lon": -75.544476,
    "lat": 6.245263
   },
   {
-   "id": "H:90",
-   "nombre": "90",
+   "id": "H:LAS TORRES",
+   "nombre": "Las Torres",
    "linea": "H",
    "modo": "Cable",
    "lon": -75.536372,
    "lat": 6.236645
   },
   {
-   "id": "L:33",
-   "nombre": "33",
+   "id": "L:SANTO DOMINGO",
+   "nombre": "Santo Domingo",
    "linea": "L",
    "modo": "Cable",
    "lon": -75.541848,
    "lat": 6.292723
   },
   {
-   "id": "K:4",
-   "nombre": "4",
+   "id": "K:ACEVEDO",
+   "nombre": "Acevedo",
    "linea": "K",
    "modo": "Cable",
    "lon": -75.558308,
    "lat": 6.300272
   },
   {
-   "id": "M:79",
-   "nombre": "79",
+   "id": "M:MIRAFLORES",
+   "nombre": "Miraflores",
    "linea": "M",
    "modo": "Cable",
    "lon": -75.549111,
    "lat": 6.241725
   },
   {
-   "id": "H:78",
-   "nombre": "78",
+   "id": "H:ORIENTE",
+   "nombre": "Oriente",
    "linea": "H",
    "modo": "Cable",
    "lon": -75.539937,
    "lat": 6.233362
   },
   {
-   "id": "J:27",
-   "nombre": "27",
+   "id": "J:SAN JAVIER",
+   "nombre": "San Javier",
    "linea": "J",
    "modo": "Cable",
    "lon": -75.613412,
    "lat": 6.25672
   },
   {
-   "id": "T:77",
-   "nombre": "77",
+   "id": "T:ALEJANDRO ECHAVARRIA",
+   "nombre": "Alejandro Echavarría",
    "linea": "T",
    "modo": "Tranvia",
    "lon": -75.541739,
    "lat": 6.235509
   },
   {
-   "id": "T:73",
-   "nombre": "73",
+   "id": "T:BICENTENARIO",
+   "nombre": "Bicentenario",
    "linea": "T",
    "modo": "Tranvia",
    "lon": -75.558763,
    "lat": 6.243951
   },
   {
-   "id": "T:76",
-   "nombre": "76",
+   "id": "T:LOYOLA",
+   "nombre": "Loyola",
    "linea": "T",
    "modo": "Tranvia",
    "lon": -75.545176,
    "lat": 6.239028
   },
   {
-   "id": "T:78",
-   "nombre": "78",
+   "id": "T:ORIENTE",
+   "nombre": "Oriente",
    "linea": "T",
    "modo": "Tranvia",
    "lon": -75.54014,
    "lat": 6.23315
   },
   {
-   "id": "T:72",
-   "nombre": "72",
+   "id": "T:PABELLON DEL AGUA",
+   "nombre": "Pabellón del Agua",
    "linea": "T",
    "modo": "Tranvia",
    "lon": -75.561993,
    "lat": 6.245589
   },
   {
-   "id": "T:71",
-   "nombre": "71",
+   "id": "T:SAN JOSE",
+   "nombre": "San José",
    "linea": "T",
    "modo": "Tranvia",
    "lon": -75.565386,
    "lat": 6.247329
   },
   {
-   "id": "T:74",
-   "nombre": "74",
+   "id": "T:BUENOS AIRES",
+   "nombre": "Buenos Aires",
    "linea": "T",
    "modo": "Tranvia",
    "lon": -75.5539,
    "lat": 6.241399
   },
   {
-   "id": "T:75",
-   "nombre": "75",
+   "id": "T:MIRAFLORES",
+   "nombre": "Miraflores",
    "linea": "T",
    "modo": "Tranvia",
    "lon": -75.549003,
    "lat": 6.241388
   },
   {
-   "id": "T:11",
-   "nombre": "11",
+   "id": "T:SAN ANTONIO",
+   "nombre": "San Antonio",
    "linea": "T",
    "modo": "Tranvia",
    "lon": -75.569157,
    "lat": 6.246998
   },
   {
-   "id": "1:36",
-   "nombre": "36",
+   "id": "1:UNIVERSIDAD DE MEDELLIN",
+   "nombre": "Universidad de Medellín",
    "linea": "1",
    "modo": "Metroplus",
    "lon": -75.609225,
    "lat": 6.230667
   },
   {
-   "id": "1:37",
-   "nombre": "37",
+   "id": "1:LOS ALPES",
+   "nombre": "Los Alpes",
    "linea": "1",
    "modo": "Metroplus",
    "lon": -75.605168,
    "lat": 6.231058
   },
   {
-   "id": "1:38",
-   "nombre": "38",
+   "id": "1:LA PALMA",
+   "nombre": "La Palma",
    "linea": "1",
    "modo": "Metroplus",
    "lon": -75.601026,
    "lat": 6.231144
   },
   {
-   "id": "P:93",
-   "nombre": "93",
+   "id": "P:DOCE DE OCTUBRE",
+   "nombre": "Doce de Octubre",
    "linea": "P",
    "modo": "Cable",
    "lon": -75.575947,
    "lat": 6.304248
   },
   {
-   "id": "P:94",
-   "nombre": "94",
+   "id": "P:EL PROGRESO",
+   "nombre": "El Progreso",
    "linea": "P",
    "modo": "Cable",
    "lon": -75.582334,
    "lat": 6.305999
   },
   {
-   "id": "P:4",
-   "nombre": "4",
+   "id": "P:ACEVEDO",
+   "nombre": "Acevedo",
    "linea": "P",
    "modo": "Cable",
    "lon": -75.558808,
    "lat": 6.299549
   },
   {
-   "id": "1:39",
-   "nombre": "39",
+   "id": "1:PARQUE BELEN",
+   "nombre": "Parque Belén",
    "linea": "1",
    "modo": "Metroplus",
    "lon": -75.596749,
    "lat": 6.231363
   },
   {
-   "id": "1:40",
-   "nombre": "40",
+   "id": "1:ROSALES",
+   "nombre": "Rosales",
    "linea": "1",
    "modo": "Metroplus",
    "lon": -75.590969,
    "lat": 6.231568
   },
   {
-   "id": "1:41",
-   "nombre": "41",
+   "id": "1:FATIMA",
+   "nombre": "Fátima",
    "linea": "1",
    "modo": "Metroplus",
    "lon": -75.586563,
    "lat": 6.231678
   },
   {
-   "id": "1:42",
-   "nombre": "42",
+   "id": "1:NUTIBARA",
+   "nombre": "Nutibara",
    "linea": "1",
    "modo": "Metroplus",
    "lon": -75.582057,
    "lat": 6.231801
   },
   {
-   "id": "1:44",
-   "nombre": "44",
+   "id": "1:PLAZA MAYOR",
+   "nombre": "Plaza Mayor",
    "linea": "1",
    "modo": "Metroplus",
    "lon": -75.575353,
    "lat": 6.24366
   },
   {
-   "id": "1:45",
-   "nombre": "45",
+   "id": "1:CISNEROS",
+   "nombre": "Cisneros",
    "linea": "1",
    "modo": "Metroplus",
    "lon": -75.575083,
    "lat": 6.250856
   },
   {
-   "id": "1:46",
-   "nombre": "46",
+   "id": "1:MINORISTA",
+   "nombre": "Minorista",
    "linea": "1",
    "modo": "Metroplus",
    "lon": -75.573184,
    "lat": 6.256126
   },
   {
-   "id": "1:47",
-   "nombre": "47",
+   "id": "1:CHAGUALO",
+   "nombre": "Chagualo",
    "linea": "1",
    "modo": "Metroplus",
    "lon": -75.569172,
    "lat": 6.260726
   },
   {
-   "id": "1:48",
-   "nombre": "48",
+   "id": "1:RUTA N",
+   "nombre": "Ruta N",
    "linea": "1",
    "modo": "Metroplus",
    "lon": -75.567629,
    "lat": 6.263939
   },
   {
-   "id": "1:49",
-   "nombre": "49",
+   "id": "1:SAN PEDRO",
+   "nombre": "San Pedro",
    "linea": "1",
    "modo": "Metroplus",
    "lon": -75.560178,
    "lat": 6.263438
   },
   {
-   "id": "1:50",
-   "nombre": "50",
+   "id": "1:PALOS VERDES",
+   "nombre": "Palos Verdes",
    "linea": "1",
    "modo": "Metroplus",
    "lon": -75.55587,
    "lat": 6.262093
   },
   {
-   "id": "1:51",
-   "nombre": "51",
+   "id": "1:GARDEL",
+   "nombre": "Gardel",
    "linea": "1",
    "modo": "Metroplus",
    "lon": -75.555017,
    "lat": 6.267666
   },
   {
-   "id": "1:52",
-   "nombre": "52",
+   "id": "1:MANRIQUE",
+   "nombre": "Manrique",
    "linea": "1",
    "modo": "Metroplus",
    "lon": -75.554051,
    "lat": 6.273253
   },
   {
-   "id": "1:53",
-   "nombre": "53",
+   "id": "1:LAS ESMERALDAS",
+   "nombre": "Las Esmeraldas",
    "linea": "1",
    "modo": "Metroplus",
    "lon": -75.553147,
    "lat": 6.27839
   },
   {
-   "id": "1:54",
-   "nombre": "54",
+   "id": "1:BERLIN",
+   "nombre": "Berlín",
    "linea": "1",
    "modo": "Metroplus",
    "lon": -75.552904,
    "lat": 6.282929
   },
   {
-   "id": "1:55",
-   "nombre": "55",
+   "id": "1:PARQUE ARANJUEZ",
+   "nombre": "Parque Aranjuez",
    "linea": "1",
    "modo": "Metroplus",
    "lon": -75.556659,
    "lat": 6.2852
   },
   {
-   "id": "2:608",
-   "nombre": "608",
+   "id": "2:BARRIO COLOMBIA",
+   "nombre": "Barrio Colombia",
    "linea": "2",
    "modo": "Metroplus",
    "lon": -75.570407,
    "lat": 6.228841
   },
   {
-   "id": "2:609",
-   "nombre": "609",
+   "id": "2:PERPETUO SOCORRO",
+   "nombre": "Perpetuo Socorro",
    "linea": "2",
    "modo": "Metroplus",
    "lon": -75.570114,
    "lat": 6.234086
   },
   {
-   "id": "2:610",
-   "nombre": "610",
+   "id": "2:BARRIO COLON",
+   "nombre": "Barrio Colón",
    "linea": "2",
    "modo": "Metroplus",
    "lon": -75.569842,
    "lat": 6.240629
   },
   {
-   "id": "2:611",
-   "nombre": "611",
+   "id": "2:SAN JOSE",
+   "nombre": "San José",
    "linea": "2",
    "modo": "Metroplus",
    "lon": -75.566154,
    "lat": 6.24712
   },
   {
-   "id": "2:612",
-   "nombre": "612",
+   "id": "2:LA PLAYA",
+   "nombre": "La Playa",
    "linea": "2",
    "modo": "Metroplus",
    "lon": -75.564472,
    "lat": 6.249627
   },
   {
-   "id": "2:613",
-   "nombre": "613",
+   "id": "2:CATEDRAL METROPOLITANA",
+   "nombre": "Catedral Metropolitana",
    "linea": "2",
    "modo": "Metroplus",
    "lon": -75.562536,
    "lat": 6.253001
   },
   {
-   "id": "2:614",
-   "nombre": "614",
+   "id": "2:PRADO",
+   "nombre": "Prado",
    "linea": "2",
    "modo": "Metroplus",
    "lon": -75.559981,
    "lat": 6.258884
   },
   {
-   "id": "2:650",
-   "nombre": "650",
+   "id": "2:PALOS VERDES",
+   "nombre": "Palos Verdes",
    "linea": "2",
    "modo": "Metroplus",
    "lon": -75.55611,
    "lat": 6.262664
   },
   {
-   "id": "1:8",
-   "nombre": "8",
+   "id": "1:HOSPITAL",
+   "nombre": "Hospital",
    "linea": "1",
    "modo": "Metroplus",
    "lon": -75.563274,
    "lat": 6.263924
   },
   {
-   "id": "1:14",
-   "nombre": "14",
+   "id": "1:INDUSTRIALES",
+   "nombre": "Industriales",
    "linea": "1",
    "modo": "Metroplus",
    "lon": -75.576758,
    "lat": 6.230481
   },
   {
-   "id": "2:655",
-   "nombre": "655",
+   "id": "2:PARQUE ARANJUEZ",
+   "nombre": "Parque Aranjuez",
    "linea": "2",
    "modo": "Metroplus",
    "lon": -75.556659,
    "lat": 6.2852
   },
   {
-   "id": "2:654",
-   "nombre": "654",
+   "id": "2:BERLIN",
+   "nombre": "Berlín",
    "linea": "2",
    "modo": "Metroplus",
    "lon": -75.552904,
    "lat": 6.282929
   },
   {
-   "id": "2:653",
-   "nombre": "653",
+   "id": "2:LAS ESMERALDAS",
+   "nombre": "Las Esmeraldas",
    "linea": "2",
    "modo": "Metroplus",
    "lon": -75.553147,
    "lat": 6.27839
   },
   {
-   "id": "2:652",
-   "nombre": "652",
+   "id": "2:MANRIQUE",
+   "nombre": "Manrique",
    "linea": "2",
    "modo": "Metroplus",
    "lon": -75.554051,
    "lat": 6.273253
   },
   {
-   "id": "2:651",
-   "nombre": "651",
+   "id": "2:GARDEL",
+   "nombre": "Gardel",
    "linea": "2",
    "modo": "Metroplus",
    "lon": -75.555017,
    "lat": 6.267666
   },
   {
-   "id": "2:714",
-   "nombre": "714",
+   "id": "2:INDUSTRIALES",
+   "nombre": "Industriales",
    "linea": "2",
    "modo": "Metroplus",
    "lon": -75.576501,
    "lat": 6.230493
   },
   {
-   "id": "2:642",
-   "nombre": "642",
+   "id": "2:NUTIBARA",
+   "nombre": "Nutibara",
    "linea": "2",
    "modo": "Metroplus",
    "lon": -75.582057,
    "lat": 6.231801
   },
   {
-   "id": "2:641",
-   "nombre": "641",
+   "id": "2:FATIMA",
+   "nombre": "Fátima",
    "linea": "2",
    "modo": "Metroplus",
    "lon": -75.586563,
    "lat": 6.231678
   },
   {
-   "id": "2:640",
-   "nombre": "640",
+   "id": "2:ROSALES",
+   "nombre": "Rosales",
    "linea": "2",
    "modo": "Metroplus",
    "lon": -75.590969,
    "lat": 6.231568
   },
   {
-   "id": "2:639",
-   "nombre": "639",
+   "id": "2:PARQUE BELEN",
+   "nombre": "Parque Belén",
    "linea": "2",
    "modo": "Metroplus",
    "lon": -75.596749,
    "lat": 6.231363
   },
   {
-   "id": "2:638",
-   "nombre": "638",
+   "id": "2:LA PALMA",
+   "nombre": "La Palma",
    "linea": "2",
    "modo": "Metroplus",
    "lon": -75.601026,
    "lat": 6.231144
   },
   {
-   "id": "2:637",
-   "nombre": "637",
+   "id": "2:LOS ALPES",
+   "nombre": "Los Alpes",
    "linea": "2",
    "modo": "Metroplus",
    "lon": -75.605168,
    "lat": 6.231058
   },
   {
-   "id": "2:636",
-   "nombre": "636",
+   "id": "2:UNIVERSIDAD DE MEDELLIN",
+   "nombre": "Universidad de Medellín",
    "linea": "2",
    "modo": "Metroplus",
    "lon": -75.609225,
    "lat": 6.230667
   },
   {
-   "id": "O:1457",
-   "nombre": "1457",
+   "id": "O:CARIBE",
+   "nombre": "Caribe",
    "linea": "O",
    "modo": "Bus",
    "lon": -75.570362,
    "lat": 6.277513
   },
   {
-   "id": "O:1458",
-   "nombre": "1458",
+   "id": "O:CEMENTERIO UNIVERSAL",
+   "nombre": "Cementerio Universal",
    "linea": "O",
    "modo": "Bus",
-   "lon": -75.57403,
-   "lat": 6.275357
+   "lon": -75.573599,
+   "lat": 6.276103
   },
   {
-   "id": "O:1460",
-   "nombre": "1460",
+   "id": "O:CORDOBA",
+   "nombre": "Córdoba",
    "linea": "O",
    "modo": "Bus",
-   "lon": -75.578337,
-   "lat": 6.273774
+   "lon": -75.578294,
+   "lat": 6.273943
   },
   {
-   "id": "O:1461",
-   "nombre": "1461",
+   "id": "O:PILARICA",
+   "nombre": "Pilarica",
    "linea": "O",
    "modo": "Bus",
-   "lon": -75.582597,
-   "lat": 6.273625
+   "lon": -75.582679,
+   "lat": 6.273589
   },
   {
-   "id": "O:1462",
-   "nombre": "1462",
+   "id": "O:CIUDADELA UNIVERSITARIA",
+   "nombre": "Ciudadela Universitaria",
    "linea": "O",
    "modo": "Bus",
-   "lon": -75.587526,
-   "lat": 6.27313
+   "lon": -75.588054,
+   "lat": 6.273077
   },
   {
-   "id": "O:1463",
-   "nombre": "1463",
+   "id": "O:FACULTAD DE MINAS",
+   "nombre": "Facultad de Minas",
    "linea": "O",
    "modo": "Bus",
-   "lon": -75.593788,
-   "lat": 6.27215
+   "lon": -75.592969,
+   "lat": 6.272967
   },
   {
-   "id": "O:1464",
-   "nombre": "1464",
+   "id": "O:LOS COLORES",
+   "nombre": "Los Colores",
    "linea": "O",
    "modo": "Bus",
-   "lon": -75.595247,
-   "lat": 6.270109
+   "lon": -75.595217,
+   "lat": 6.270007
   },
   {
-   "id": "O:1465",
-   "nombre": "1465",
+   "id": "O:CALAZANS",
+   "nombre": "Calazans",
    "linea": "O",
    "modo": "Bus",
-   "lon": -75.596347,
-   "lat": 6.265198
+   "lon": -75.596378,
+   "lat": 6.264832
   },
   {
-   "id": "O:1466",
-   "nombre": "1466",
+   "id": "O:FLORESTA",
+   "nombre": "Floresta",
    "linea": "O",
    "modo": "Bus",
-   "lon": -75.597937,
-   "lat": 6.258128
+   "lon": -75.597753,
+   "lat": 6.25867
   },
   {
-   "id": "O:1467",
-   "nombre": "1467",
+   "id": "O:LOS PINOS",
+   "nombre": "Los Pinos",
    "linea": "O",
    "modo": "Bus",
-   "lon": -75.598813,
-   "lat": 6.254695
+   "lon": -75.598673,
+   "lat": 6.254863
   },
   {
-   "id": "O:1468",
-   "nombre": "1468",
+   "id": "O:LAURELES",
+   "nombre": "Laureles",
    "linea": "O",
    "modo": "Bus",
-   "lon": -75.602625,
-   "lat": 6.246321
+   "lon": -75.602571,
+   "lat": 6.246315
   },
   {
-   "id": "O:1469",
-   "nombre": "1469",
+   "id": "O:SANTA GEMA",
+   "nombre": "Santa Gema",
    "linea": "O",
    "modo": "Bus",
-   "lon": -75.602984,
-   "lat": 6.240033
+   "lon": -75.602939,
+   "lat": 6.239881
   },
   {
-   "id": "O:1470",
-   "nombre": "1470",
+   "id": "O:NUEVA VILLA DE ABURRA",
+   "nombre": "Nueva Villa de Aburrá",
    "linea": "O",
    "modo": "Bus",
-   "lon": -75.602285,
-   "lat": 6.234919
+   "lon": -75.602233,
+   "lat": 6.235145
   },
   {
-   "id": "O:1471",
-   "nombre": "1471",
+   "id": "O:LA PALMA",
+   "nombre": "La Palma",
    "linea": "O",
    "modo": "Bus",
-   "lon": -75.602218,
-   "lat": 6.232829
+   "lon": -75.602159,
+   "lat": 6.23263
   },
   {
-   "id": "O:1472",
-   "nombre": "1472",
-   "linea": "O",
-   "modo": "Bus",
-   "lon": -75.602101,
-   "lat": 6.232431
-  },
-  {
-   "id": "O:1473",
-   "nombre": "1473",
-   "linea": "O",
-   "modo": "Bus",
-   "lon": -75.60218,
-   "lat": 6.23537
-  },
-  {
-   "id": "O:1474",
-   "nombre": "1474",
-   "linea": "O",
-   "modo": "Bus",
-   "lon": -75.602893,
-   "lat": 6.23973
-  },
-  {
-   "id": "O:1475",
-   "nombre": "1475",
-   "linea": "O",
-   "modo": "Bus",
-   "lon": -75.602517,
-   "lat": 6.24631
-  },
-  {
-   "id": "O:1476",
-   "nombre": "1476",
-   "linea": "O",
-   "modo": "Bus",
-   "lon": -75.598532,
-   "lat": 6.255032
-  },
-  {
-   "id": "O:1477",
-   "nombre": "1477",
-   "linea": "O",
-   "modo": "Bus",
-   "lon": -75.59757,
-   "lat": 6.259211
-  },
-  {
-   "id": "O:1478",
-   "nombre": "1478",
-   "linea": "O",
-   "modo": "Bus",
-   "lon": -75.596409,
-   "lat": 6.264466
-  },
-  {
-   "id": "O:1479",
-   "nombre": "1479",
-   "linea": "O",
-   "modo": "Bus",
-   "lon": -75.595187,
-   "lat": 6.269905
-  },
-  {
-   "id": "O:1480",
-   "nombre": "1480",
-   "linea": "O",
-   "modo": "Bus",
-   "lon": -75.59215,
-   "lat": 6.273785
-  },
-  {
-   "id": "O:1481",
-   "nombre": "1481",
-   "linea": "O",
-   "modo": "Bus",
-   "lon": -75.588582,
-   "lat": 6.273025
-  },
-  {
-   "id": "O:1482",
-   "nombre": "1482",
-   "linea": "O",
-   "modo": "Bus",
-   "lon": -75.582761,
-   "lat": 6.273552
-  },
-  {
-   "id": "O:1483",
-   "nombre": "1483",
-   "linea": "O",
-   "modo": "Bus",
-   "lon": -75.57825,
-   "lat": 6.274111
-  },
-  {
-   "id": "O:1459",
-   "nombre": "1459",
-   "linea": "O",
-   "modo": "Bus",
-   "lon": -75.573168,
-   "lat": 6.27685
-  },
-  {
-   "id": "P:92",
-   "nombre": "92",
+   "id": "P:SENA-PEDREGAL",
+   "nombre": "Sena-Pedregal",
    "linea": "P",
    "modo": "Cable",
    "lon": -75.567319,
@@ -1087,1305 +983,1172 @@
  ],
  "aristas": [
   {
-   "a": "A:1",
-   "b": "A:2",
+   "a": "A:NIQUIA",
+   "b": "A:BELLO",
    "min": 2.32,
    "tipo": "viaje",
    "linea": "A"
   },
   {
-   "a": "A:2",
-   "b": "A:3",
+   "a": "A:BELLO",
+   "b": "A:MADERA",
    "min": 2.73,
    "tipo": "viaje",
    "linea": "A"
   },
   {
-   "a": "A:3",
-   "b": "A:4",
+   "a": "A:MADERA",
+   "b": "A:ACEVEDO",
    "min": 3.15,
    "tipo": "viaje",
    "linea": "A"
   },
   {
-   "a": "A:4",
-   "b": "A:5",
+   "a": "A:ACEVEDO",
+   "b": "A:TRICENTENARIO",
    "min": 2.17,
    "tipo": "viaje",
    "linea": "A"
   },
   {
-   "a": "A:5",
-   "b": "A:6",
+   "a": "A:TRICENTENARIO",
+   "b": "A:CARIBE",
    "min": 2.49,
    "tipo": "viaje",
    "linea": "A"
   },
   {
-   "a": "A:6",
-   "b": "A:7",
+   "a": "A:CARIBE",
+   "b": "A:UNIVERSIDAD",
    "min": 2.22,
    "tipo": "viaje",
    "linea": "A"
   },
   {
-   "a": "A:7",
-   "b": "A:8",
+   "a": "A:UNIVERSIDAD",
+   "b": "A:HOSPITAL",
    "min": 1.38,
    "tipo": "viaje",
    "linea": "A"
   },
   {
-   "a": "A:8",
-   "b": "A:9",
+   "a": "A:HOSPITAL",
+   "b": "A:PRADO",
    "min": 1.42,
    "tipo": "viaje",
    "linea": "A"
   },
   {
-   "a": "A:9",
-   "b": "A:10",
+   "a": "A:PRADO",
+   "b": "A:PARQUE BERRIO",
    "min": 1.26,
    "tipo": "viaje",
    "linea": "A"
   },
   {
-   "a": "A:10",
-   "b": "A:11",
+   "a": "A:PARQUE BERRIO",
+   "b": "A:SAN ANTONIO",
    "min": 0.68,
    "tipo": "viaje",
    "linea": "A"
   },
   {
-   "a": "A:11",
-   "b": "A:12",
+   "a": "A:SAN ANTONIO",
+   "b": "A:ALPUJARRA",
    "min": 0.86,
    "tipo": "viaje",
    "linea": "A"
   },
   {
-   "a": "A:12",
-   "b": "A:13",
+   "a": "A:ALPUJARRA",
+   "b": "A:EXPOSICIONES",
    "min": 0.9,
    "tipo": "viaje",
    "linea": "A"
   },
   {
-   "a": "A:13",
-   "b": "A:14",
+   "a": "A:EXPOSICIONES",
+   "b": "A:INDUSTRIALES",
    "min": 1.63,
    "tipo": "viaje",
    "linea": "A"
   },
   {
-   "a": "A:14",
-   "b": "A:15",
+   "a": "A:INDUSTRIALES",
+   "b": "A:POBLADO",
    "min": 3.38,
    "tipo": "viaje",
    "linea": "A"
   },
   {
-   "a": "A:15",
-   "b": "A:16",
+   "a": "A:POBLADO",
+   "b": "A:AGUACATALA",
    "min": 3.5,
    "tipo": "viaje",
    "linea": "A"
   },
   {
-   "a": "A:16",
-   "b": "A:17",
+   "a": "A:AGUACATALA",
+   "b": "A:AYURA",
    "min": 1.73,
    "tipo": "viaje",
    "linea": "A"
   },
   {
-   "a": "A:17",
-   "b": "A:18",
+   "a": "A:AYURA",
+   "b": "A:ENVIGADO",
    "min": 3.0,
    "tipo": "viaje",
    "linea": "A"
   },
   {
-   "a": "A:18",
-   "b": "A:19",
+   "a": "A:ENVIGADO",
+   "b": "A:ITAGUI",
    "min": 3.05,
    "tipo": "viaje",
    "linea": "A"
   },
   {
-   "a": "A:19",
-   "b": "A:20",
+   "a": "A:ITAGUI",
+   "b": "A:SABANETA",
    "min": 2.01,
    "tipo": "viaje",
    "linea": "A"
   },
   {
-   "a": "A:20",
-   "b": "A:21",
+   "a": "A:SABANETA",
+   "b": "A:LA ESTRELLA",
    "min": 2.11,
    "tipo": "viaje",
    "linea": "A"
   },
   {
-   "a": "B:11",
-   "b": "B:22",
+   "a": "B:SAN ANTONIO",
+   "b": "B:CISNEROS",
    "min": 1.23,
    "tipo": "viaje",
    "linea": "B"
   },
   {
-   "a": "B:22",
-   "b": "B:23",
+   "a": "B:CISNEROS",
+   "b": "B:SURAMERICANA",
    "min": 1.89,
    "tipo": "viaje",
    "linea": "B"
   },
   {
-   "a": "B:23",
-   "b": "B:24",
+   "a": "B:SURAMERICANA",
+   "b": "B:ESTADIO",
    "min": 1.15,
    "tipo": "viaje",
    "linea": "B"
   },
   {
-   "a": "B:24",
-   "b": "B:25",
+   "a": "B:ESTADIO",
+   "b": "B:FLORESTA",
    "min": 2.55,
    "tipo": "viaje",
    "linea": "B"
   },
   {
-   "a": "B:25",
-   "b": "B:26",
+   "a": "B:FLORESTA",
+   "b": "B:SANTA LUCIA",
    "min": 1.38,
    "tipo": "viaje",
    "linea": "B"
   },
   {
-   "a": "B:26",
-   "b": "B:27",
+   "a": "B:SANTA LUCIA",
+   "b": "B:SAN JAVIER",
    "min": 2.3,
    "tipo": "viaje",
    "linea": "B"
   },
   {
-   "a": "K:4",
-   "b": "K:31",
+   "a": "K:ACEVEDO",
+   "b": "K:ANDALUCIA",
    "min": 3.74,
    "tipo": "viaje",
    "linea": "K"
   },
   {
-   "a": "K:31",
-   "b": "K:32",
+   "a": "K:ANDALUCIA",
+   "b": "K:POPULAR",
    "min": 1.94,
    "tipo": "viaje",
    "linea": "K"
   },
   {
-   "a": "K:32",
-   "b": "K:33",
+   "a": "K:POPULAR",
+   "b": "K:SANTO DOMINGO",
    "min": 3.32,
    "tipo": "viaje",
    "linea": "K"
   },
   {
-   "a": "J:27",
-   "b": "J:28",
+   "a": "J:SAN JAVIER",
+   "b": "J:JUAN XXIII",
    "min": 4.41,
    "tipo": "viaje",
    "linea": "J"
   },
   {
-   "a": "J:28",
-   "b": "J:29",
+   "a": "J:JUAN XXIII",
+   "b": "J:VALLEJUELOS",
    "min": 4.77,
    "tipo": "viaje",
    "linea": "J"
   },
   {
-   "a": "J:29",
-   "b": "J:30",
+   "a": "J:VALLEJUELOS",
+   "b": "J:LA AURORA",
    "min": 2.82,
    "tipo": "viaje",
    "linea": "J"
   },
   {
-   "a": "L:33",
-   "b": "L:35",
+   "a": "L:SANTO DOMINGO",
+   "b": "L:ARVI",
    "min": 15.0,
    "tipo": "viaje",
    "linea": "L"
   },
   {
-   "a": "H:78",
-   "b": "H:90",
+   "a": "H:ORIENTE",
+   "b": "H:LAS TORRES",
    "min": 1.9,
    "tipo": "viaje",
    "linea": "H"
   },
   {
-   "a": "H:90",
-   "b": "H:91",
+   "a": "H:LAS TORRES",
+   "b": "H:VILLA SIERRA",
    "min": 3.1,
    "tipo": "viaje",
    "linea": "H"
   },
   {
-   "a": "M:79",
-   "b": "M:80",
+   "a": "M:MIRAFLORES",
+   "b": "M:EL PINAL",
    "min": 2.4,
    "tipo": "viaje",
    "linea": "M"
   },
   {
-   "a": "M:80",
-   "b": "M:81",
+   "a": "M:EL PINAL",
+   "b": "M:13 DE NOVIEMBRE",
    "min": 1.6,
    "tipo": "viaje",
    "linea": "M"
   },
   {
-   "a": "P:4",
-   "b": "P:92",
+   "a": "P:ACEVEDO",
+   "b": "P:SENA-PEDREGAL",
    "min": 3.62,
    "tipo": "viaje",
    "linea": "P"
   },
   {
-   "a": "P:92",
-   "b": "P:93",
+   "a": "P:SENA-PEDREGAL",
+   "b": "P:DOCE DE OCTUBRE",
    "min": 3.67,
    "tipo": "viaje",
    "linea": "P"
   },
   {
-   "a": "P:93",
-   "b": "P:94",
+   "a": "P:DOCE DE OCTUBRE",
+   "b": "P:EL PROGRESO",
    "min": 2.71,
    "tipo": "viaje",
    "linea": "P"
   },
   {
-   "a": "1:36",
-   "b": "1:37",
+   "a": "1:UNIVERSIDAD DE MEDELLIN",
+   "b": "1:LOS ALPES",
    "min": 1.7,
    "tipo": "viaje",
    "linea": "1"
   },
   {
-   "a": "1:37",
-   "b": "1:38",
+   "a": "1:LOS ALPES",
+   "b": "1:LA PALMA",
    "min": 1.62,
    "tipo": "viaje",
    "linea": "1"
   },
   {
-   "a": "1:38",
-   "b": "1:39",
+   "a": "1:LA PALMA",
+   "b": "1:PARQUE BELEN",
    "min": 1.68,
    "tipo": "viaje",
    "linea": "1"
   },
   {
-   "a": "1:39",
-   "b": "1:40",
+   "a": "1:PARQUE BELEN",
+   "b": "1:ROSALES",
    "min": 2.27,
    "tipo": "viaje",
    "linea": "1"
   },
   {
-   "a": "1:40",
-   "b": "1:41",
+   "a": "1:ROSALES",
+   "b": "1:FATIMA",
    "min": 1.73,
    "tipo": "viaje",
    "linea": "1"
   },
   {
-   "a": "1:41",
-   "b": "1:42",
+   "a": "1:FATIMA",
+   "b": "1:NUTIBARA",
    "min": 1.77,
    "tipo": "viaje",
    "linea": "1"
   },
   {
-   "a": "1:42",
-   "b": "1:14",
+   "a": "1:NUTIBARA",
+   "b": "1:INDUSTRIALES",
    "min": 2.59,
    "tipo": "viaje",
    "linea": "1"
   },
   {
-   "a": "1:14",
-   "b": "1:44",
+   "a": "1:INDUSTRIALES",
+   "b": "1:PLAZA MAYOR",
    "min": 6.36,
    "tipo": "viaje",
    "linea": "1"
   },
   {
-   "a": "1:44",
-   "b": "1:45",
+   "a": "1:PLAZA MAYOR",
+   "b": "1:CISNEROS",
    "min": 2.84,
    "tipo": "viaje",
    "linea": "1"
   },
   {
-   "a": "1:45",
-   "b": "1:46",
+   "a": "1:CISNEROS",
+   "b": "1:MINORISTA",
    "min": 2.34,
    "tipo": "viaje",
    "linea": "1"
   },
   {
-   "a": "1:46",
-   "b": "1:47",
+   "a": "1:MINORISTA",
+   "b": "1:CHAGUALO",
    "min": 2.49,
    "tipo": "viaje",
    "linea": "1"
   },
   {
-   "a": "1:47",
-   "b": "1:48",
+   "a": "1:CHAGUALO",
+   "b": "1:RUTA N",
    "min": 1.42,
    "tipo": "viaje",
    "linea": "1"
   },
   {
-   "a": "1:48",
-   "b": "1:8",
+   "a": "1:RUTA N",
+   "b": "1:HOSPITAL",
    "min": 1.84,
    "tipo": "viaje",
    "linea": "1"
   },
   {
-   "a": "1:8",
-   "b": "1:49",
+   "a": "1:HOSPITAL",
+   "b": "1:SAN PEDRO",
    "min": 1.23,
    "tipo": "viaje",
    "linea": "1"
   },
   {
-   "a": "1:49",
-   "b": "1:50",
+   "a": "1:SAN PEDRO",
+   "b": "1:PALOS VERDES",
    "min": 2.16,
    "tipo": "viaje",
    "linea": "1"
   },
   {
-   "a": "1:50",
-   "b": "1:51",
+   "a": "1:PALOS VERDES",
+   "b": "1:GARDEL",
    "min": 2.24,
    "tipo": "viaje",
    "linea": "1"
   },
   {
-   "a": "1:51",
-   "b": "1:52",
+   "a": "1:GARDEL",
+   "b": "1:MANRIQUE",
    "min": 2.23,
    "tipo": "viaje",
    "linea": "1"
   },
   {
-   "a": "1:52",
-   "b": "1:53",
+   "a": "1:MANRIQUE",
+   "b": "1:LAS ESMERALDAS",
    "min": 2.06,
    "tipo": "viaje",
    "linea": "1"
   },
   {
-   "a": "1:53",
-   "b": "1:54",
+   "a": "1:LAS ESMERALDAS",
+   "b": "1:BERLIN",
    "min": 1.83,
    "tipo": "viaje",
    "linea": "1"
   },
   {
-   "a": "1:54",
-   "b": "1:55",
+   "a": "1:BERLIN",
+   "b": "1:PARQUE ARANJUEZ",
    "min": 2.61,
    "tipo": "viaje",
    "linea": "1"
   },
   {
-   "a": "2:655",
-   "b": "2:654",
+   "a": "2:PARQUE ARANJUEZ",
+   "b": "2:BERLIN",
    "min": 2.4,
    "tipo": "viaje",
    "linea": "2"
   },
   {
-   "a": "2:654",
-   "b": "2:653",
+   "a": "2:BERLIN",
+   "b": "2:LAS ESMERALDAS",
    "min": 2.0,
    "tipo": "viaje",
    "linea": "2"
   },
   {
-   "a": "2:653",
-   "b": "2:652",
+   "a": "2:LAS ESMERALDAS",
+   "b": "2:MANRIQUE",
    "min": 2.24,
    "tipo": "viaje",
    "linea": "2"
   },
   {
-   "a": "2:652",
-   "b": "2:651",
+   "a": "2:MANRIQUE",
+   "b": "2:GARDEL",
    "min": 2.44,
    "tipo": "viaje",
    "linea": "2"
   },
   {
-   "a": "2:651",
-   "b": "2:650",
+   "a": "2:GARDEL",
+   "b": "2:PALOS VERDES",
    "min": 2.15,
    "tipo": "viaje",
    "linea": "2"
   },
   {
-   "a": "2:650",
-   "b": "2:614",
+   "a": "2:PALOS VERDES",
+   "b": "2:PRADO",
    "min": 2.75,
    "tipo": "viaje",
    "linea": "2"
   },
   {
-   "a": "2:614",
-   "b": "2:613",
+   "a": "2:PRADO",
+   "b": "2:CATEDRAL METROPOLITANA",
    "min": 3.0,
    "tipo": "viaje",
    "linea": "2"
   },
   {
-   "a": "2:613",
-   "b": "2:612",
+   "a": "2:CATEDRAL METROPOLITANA",
+   "b": "2:LA PLAYA",
    "min": 1.67,
    "tipo": "viaje",
    "linea": "2"
   },
   {
-   "a": "2:612",
-   "b": "2:611",
+   "a": "2:LA PLAYA",
+   "b": "2:SAN JOSE",
    "min": 1.29,
    "tipo": "viaje",
    "linea": "2"
   },
   {
-   "a": "2:611",
-   "b": "2:610",
+   "a": "2:SAN JOSE",
+   "b": "2:BARRIO COLON",
    "min": 3.23,
    "tipo": "viaje",
    "linea": "2"
   },
   {
-   "a": "2:610",
-   "b": "2:609",
+   "a": "2:BARRIO COLON",
+   "b": "2:PERPETUO SOCORRO",
    "min": 2.87,
    "tipo": "viaje",
    "linea": "2"
   },
   {
-   "a": "2:609",
-   "b": "2:608",
+   "a": "2:PERPETUO SOCORRO",
+   "b": "2:BARRIO COLOMBIA",
    "min": 2.93,
    "tipo": "viaje",
    "linea": "2"
   },
   {
-   "a": "2:608",
-   "b": "2:714",
+   "a": "2:BARRIO COLOMBIA",
+   "b": "2:INDUSTRIALES",
    "min": 8.07,
    "tipo": "viaje",
    "linea": "2"
   },
   {
-   "a": "2:714",
-   "b": "2:642",
+   "a": "2:INDUSTRIALES",
+   "b": "2:NUTIBARA",
    "min": 2.86,
    "tipo": "viaje",
    "linea": "2"
   },
   {
-   "a": "2:642",
-   "b": "2:641",
+   "a": "2:NUTIBARA",
+   "b": "2:FATIMA",
    "min": 1.93,
    "tipo": "viaje",
    "linea": "2"
   },
   {
-   "a": "2:641",
-   "b": "2:640",
+   "a": "2:FATIMA",
+   "b": "2:ROSALES",
    "min": 1.89,
    "tipo": "viaje",
    "linea": "2"
   },
   {
-   "a": "2:640",
-   "b": "2:639",
+   "a": "2:ROSALES",
+   "b": "2:PARQUE BELEN",
    "min": 2.47,
    "tipo": "viaje",
    "linea": "2"
   },
   {
-   "a": "2:639",
-   "b": "2:638",
+   "a": "2:PARQUE BELEN",
+   "b": "2:LA PALMA",
    "min": 1.83,
    "tipo": "viaje",
    "linea": "2"
   },
   {
-   "a": "2:638",
-   "b": "2:637",
+   "a": "2:LA PALMA",
+   "b": "2:LOS ALPES",
    "min": 1.77,
    "tipo": "viaje",
    "linea": "2"
   },
   {
-   "a": "2:637",
-   "b": "2:636",
+   "a": "2:LOS ALPES",
+   "b": "2:UNIVERSIDAD DE MEDELLIN",
    "min": 2.2,
    "tipo": "viaje",
    "linea": "2"
   },
   {
-   "a": "O:1457",
-   "b": "O:1459",
-   "min": 4.13,
+   "a": "O:CARIBE",
+   "b": "O:CEMENTERIO UNIVERSAL",
+   "min": 5.17,
    "tipo": "viaje",
    "linea": "O"
   },
   {
-   "a": "O:1459",
-   "b": "O:1458",
-   "min": 1.13,
+   "a": "O:CEMENTERIO UNIVERSAL",
+   "b": "O:CORDOBA",
+   "min": 2.92,
    "tipo": "viaje",
    "linea": "O"
   },
   {
-   "a": "O:1458",
-   "b": "O:1483",
-   "min": 2.38,
+   "a": "O:CORDOBA",
+   "b": "O:PILARICA",
+   "min": 2.56,
    "tipo": "viaje",
    "linea": "O"
   },
   {
-   "a": "O:1483",
-   "b": "O:1460",
-   "min": 0.11,
+   "a": "O:PILARICA",
+   "b": "O:CIUDADELA UNIVERSITARIA",
+   "min": 3.24,
    "tipo": "viaje",
    "linea": "O"
   },
   {
-   "a": "O:1460",
-   "b": "O:1461",
-   "min": 2.34,
+   "a": "O:CIUDADELA UNIVERSITARIA",
+   "b": "O:FACULTAD DE MINAS",
+   "min": 6.02,
    "tipo": "viaje",
    "linea": "O"
   },
   {
-   "a": "O:1461",
-   "b": "O:1482",
-   "min": 0.09,
+   "a": "O:FACULTAD DE MINAS",
+   "b": "O:LOS COLORES",
+   "min": 2.15,
    "tipo": "viaje",
    "linea": "O"
   },
   {
-   "a": "O:1482",
-   "b": "O:1462",
-   "min": 2.74,
+   "a": "O:LOS COLORES",
+   "b": "O:CALAZANS",
+   "min": 3.04,
    "tipo": "viaje",
    "linea": "O"
   },
   {
-   "a": "O:1462",
-   "b": "O:1481",
-   "min": 0.6,
+   "a": "O:CALAZANS",
+   "b": "O:FLORESTA",
+   "min": 3.71,
    "tipo": "viaje",
    "linea": "O"
   },
   {
-   "a": "O:1481",
-   "b": "O:1480",
-   "min": 5.3,
+   "a": "O:FLORESTA",
+   "b": "O:LOS PINOS",
+   "min": 2.24,
    "tipo": "viaje",
    "linea": "O"
   },
   {
-   "a": "O:1480",
-   "b": "O:1463",
-   "min": 0.71,
+   "a": "O:LOS PINOS",
+   "b": "O:LAURELES",
+   "min": 5.81,
    "tipo": "viaje",
    "linea": "O"
   },
   {
-   "a": "O:1463",
-   "b": "O:1464",
-   "min": 1.41,
+   "a": "O:LAURELES",
+   "b": "O:SANTA GEMA",
+   "min": 3.77,
    "tipo": "viaje",
    "linea": "O"
   },
   {
-   "a": "O:1464",
-   "b": "O:1479",
-   "min": 0.1,
+   "a": "O:SANTA GEMA",
+   "b": "O:NUEVA VILLA DE ABURRA",
+   "min": 2.92,
    "tipo": "viaje",
    "linea": "O"
   },
   {
-   "a": "O:1479",
-   "b": "O:1465",
-   "min": 2.64,
+   "a": "O:NUEVA VILLA DE ABURRA",
+   "b": "O:LA PALMA",
+   "min": 1.44,
    "tipo": "viaje",
    "linea": "O"
   },
   {
-   "a": "O:1465",
-   "b": "O:1478",
-   "min": 0.4,
-   "tipo": "viaje",
-   "linea": "O"
-  },
-  {
-   "a": "O:1478",
-   "b": "O:1477",
-   "min": 3.02,
-   "tipo": "viaje",
-   "linea": "O"
-  },
-  {
-   "a": "O:1477",
-   "b": "O:1466",
-   "min": 0.62,
-   "tipo": "viaje",
-   "linea": "O"
-  },
-  {
-   "a": "O:1466",
-   "b": "O:1476",
-   "min": 1.71,
-   "tipo": "viaje",
-   "linea": "O"
-  },
-  {
-   "a": "O:1476",
-   "b": "O:1467",
-   "min": 0.23,
-   "tipo": "viaje",
-   "linea": "O"
-  },
-  {
-   "a": "O:1467",
-   "b": "O:1468",
-   "min": 5.4,
-   "tipo": "viaje",
-   "linea": "O"
-  },
-  {
-   "a": "O:1468",
-   "b": "O:1475",
-   "min": 0.0,
-   "tipo": "viaje",
-   "linea": "O"
-  },
-  {
-   "a": "O:1475",
-   "b": "O:1469",
-   "min": 3.5,
-   "tipo": "viaje",
-   "linea": "O"
-  },
-  {
-   "a": "O:1469",
-   "b": "O:1474",
-   "min": 0.16,
-   "tipo": "viaje",
-   "linea": "O"
-  },
-  {
-   "a": "O:1474",
-   "b": "O:1473",
-   "min": 2.58,
-   "tipo": "viaje",
-   "linea": "O"
-  },
-  {
-   "a": "O:1473",
-   "b": "O:1470",
-   "min": 0.24,
-   "tipo": "viaje",
-   "linea": "O"
-  },
-  {
-   "a": "O:1470",
-   "b": "O:1471",
-   "min": 1.14,
-   "tipo": "viaje",
-   "linea": "O"
-  },
-  {
-   "a": "O:1471",
-   "b": "O:1472",
-   "min": 2.32,
-   "tipo": "viaje",
-   "linea": "O"
-  },
-  {
-   "a": "T:11",
-   "b": "T:71",
+   "a": "T:SAN ANTONIO",
+   "b": "T:SAN JOSE",
    "min": 2.43,
    "tipo": "viaje",
    "linea": "T"
   },
   {
-   "a": "T:71",
-   "b": "T:72",
+   "a": "T:SAN JOSE",
+   "b": "T:PABELLON DEL AGUA",
    "min": 1.94,
    "tipo": "viaje",
    "linea": "T"
   },
   {
-   "a": "T:72",
-   "b": "T:73",
+   "a": "T:PABELLON DEL AGUA",
+   "b": "T:BICENTENARIO",
    "min": 1.84,
    "tipo": "viaje",
    "linea": "T"
   },
   {
-   "a": "T:73",
-   "b": "T:74",
+   "a": "T:BICENTENARIO",
+   "b": "T:BUENOS AIRES",
    "min": 2.79,
    "tipo": "viaje",
    "linea": "T"
   },
   {
-   "a": "T:74",
-   "b": "T:75",
+   "a": "T:BUENOS AIRES",
+   "b": "T:MIRAFLORES",
    "min": 3.24,
    "tipo": "viaje",
    "linea": "T"
   },
   {
-   "a": "T:75",
-   "b": "T:76",
+   "a": "T:MIRAFLORES",
+   "b": "T:LOYOLA",
    "min": 2.44,
    "tipo": "viaje",
    "linea": "T"
   },
   {
-   "a": "T:76",
-   "b": "T:77",
+   "a": "T:LOYOLA",
+   "b": "T:ALEJANDRO ECHAVARRIA",
    "min": 2.63,
    "tipo": "viaje",
    "linea": "T"
   },
   {
-   "a": "T:77",
-   "b": "T:78",
+   "a": "T:ALEJANDRO ECHAVARRIA",
+   "b": "T:ORIENTE",
    "min": 1.7,
    "tipo": "viaje",
    "linea": "T"
   },
   {
-   "a": "A:4",
-   "b": "K:4",
+   "a": "A:ACEVEDO",
+   "b": "K:ACEVEDO",
    "tipo": "transbordo",
    "metros": 46,
    "min": 3.1
   },
   {
-   "a": "K:4",
-   "b": "A:4",
+   "a": "K:ACEVEDO",
+   "b": "A:ACEVEDO",
    "tipo": "transbordo",
    "metros": 46,
    "min": 4.42
   },
   {
-   "a": "A:4",
-   "b": "P:4",
+   "a": "A:ACEVEDO",
+   "b": "P:ACEVEDO",
    "tipo": "transbordo",
    "metros": 52,
    "min": 3.09
   },
   {
-   "a": "P:4",
-   "b": "A:4",
+   "a": "P:ACEVEDO",
+   "b": "A:ACEVEDO",
    "tipo": "transbordo",
    "metros": 52,
    "min": 4.42
   },
   {
-   "a": "A:6",
-   "b": "O:1457",
+   "a": "A:CARIBE",
+   "b": "O:CARIBE",
    "tipo": "transbordo",
    "metros": 139,
    "min": 6.0
   },
   {
-   "a": "O:1457",
-   "b": "A:6",
+   "a": "O:CARIBE",
+   "b": "A:CARIBE",
    "tipo": "transbordo",
    "metros": 139,
    "min": 4.42
   },
   {
-   "a": "A:8",
-   "b": "1:8",
+   "a": "A:HOSPITAL",
+   "b": "1:HOSPITAL",
    "tipo": "transbordo",
    "metros": 7,
    "min": 4.38
   },
   {
-   "a": "1:8",
-   "b": "A:8",
+   "a": "1:HOSPITAL",
+   "b": "A:HOSPITAL",
    "tipo": "transbordo",
    "metros": 7,
    "min": 4.42
   },
   {
-   "a": "A:11",
-   "b": "B:11",
+   "a": "A:SAN ANTONIO",
+   "b": "B:SAN ANTONIO",
    "tipo": "transbordo",
    "metros": 3,
    "min": 4.92
   },
   {
-   "a": "B:11",
-   "b": "A:11",
+   "a": "B:SAN ANTONIO",
+   "b": "A:SAN ANTONIO",
    "tipo": "transbordo",
    "metros": 3,
    "min": 4.42
   },
   {
-   "a": "A:11",
-   "b": "T:11",
+   "a": "A:SAN ANTONIO",
+   "b": "T:SAN ANTONIO",
    "tipo": "transbordo",
    "metros": 64,
    "min": 5.37
   },
   {
-   "a": "T:11",
-   "b": "A:11",
+   "a": "T:SAN ANTONIO",
+   "b": "A:SAN ANTONIO",
    "tipo": "transbordo",
    "metros": 64,
    "min": 4.42
   },
   {
-   "a": "B:22",
-   "b": "1:45",
+   "a": "B:CISNEROS",
+   "b": "1:CISNEROS",
    "tipo": "transbordo",
    "metros": 201,
    "min": 4.38
   },
   {
-   "a": "1:45",
-   "b": "B:22",
+   "a": "1:CISNEROS",
+   "b": "B:CISNEROS",
    "tipo": "transbordo",
    "metros": 201,
    "min": 4.92
   },
   {
-   "a": "A:14",
-   "b": "1:14",
+   "a": "A:INDUSTRIALES",
+   "b": "1:INDUSTRIALES",
    "tipo": "transbordo",
    "metros": 133,
    "min": 4.38
   },
   {
-   "a": "1:14",
-   "b": "A:14",
+   "a": "1:INDUSTRIALES",
+   "b": "A:INDUSTRIALES",
    "tipo": "transbordo",
    "metros": 133,
    "min": 4.42
   },
   {
-   "a": "A:14",
-   "b": "2:714",
+   "a": "A:INDUSTRIALES",
+   "b": "2:INDUSTRIALES",
    "tipo": "transbordo",
    "metros": 107,
    "min": 5.14
   },
   {
-   "a": "2:714",
-   "b": "A:14",
+   "a": "2:INDUSTRIALES",
+   "b": "A:INDUSTRIALES",
    "tipo": "transbordo",
    "metros": 107,
    "min": 4.42
   },
   {
-   "a": "B:25",
-   "b": "O:1466",
+   "a": "B:FLORESTA",
+   "b": "O:FLORESTA",
    "tipo": "transbordo",
-   "metros": 68,
+   "metros": 4,
    "min": 6.0
   },
   {
-   "a": "O:1466",
-   "b": "B:25",
+   "a": "O:FLORESTA",
+   "b": "B:FLORESTA",
    "tipo": "transbordo",
-   "metros": 68,
+   "metros": 4,
    "min": 4.92
   },
   {
-   "a": "B:25",
-   "b": "O:1477",
-   "tipo": "transbordo",
-   "metros": 59,
-   "min": 6.0
-  },
-  {
-   "a": "O:1477",
-   "b": "B:25",
-   "tipo": "transbordo",
-   "metros": 59,
-   "min": 4.92
-  },
-  {
-   "a": "B:27",
-   "b": "J:27",
+   "a": "B:SAN JAVIER",
+   "b": "J:SAN JAVIER",
    "tipo": "transbordo",
    "metros": 29,
    "min": 3.1
   },
   {
-   "a": "J:27",
-   "b": "B:27",
+   "a": "J:SAN JAVIER",
+   "b": "B:SAN JAVIER",
    "tipo": "transbordo",
    "metros": 29,
    "min": 4.92
   },
   {
-   "a": "B:11",
-   "b": "T:11",
+   "a": "B:SAN ANTONIO",
+   "b": "T:SAN ANTONIO",
    "tipo": "transbordo",
    "metros": 67,
    "min": 5.37
   },
   {
-   "a": "T:11",
-   "b": "B:11",
+   "a": "T:SAN ANTONIO",
+   "b": "B:SAN ANTONIO",
    "tipo": "transbordo",
    "metros": 67,
    "min": 4.92
   },
   {
-   "a": "K:33",
-   "b": "L:33",
+   "a": "K:SANTO DOMINGO",
+   "b": "L:SANTO DOMINGO",
    "tipo": "transbordo",
    "metros": 50,
    "min": 3.12
   },
   {
-   "a": "L:33",
-   "b": "K:33",
+   "a": "L:SANTO DOMINGO",
+   "b": "K:SANTO DOMINGO",
    "tipo": "transbordo",
    "metros": 50,
    "min": 3.1
   },
   {
-   "a": "K:4",
-   "b": "P:4",
+   "a": "K:ACEVEDO",
+   "b": "P:ACEVEDO",
    "tipo": "transbordo",
    "metros": 98,
    "min": 3.09
   },
   {
-   "a": "P:4",
-   "b": "K:4",
+   "a": "P:ACEVEDO",
+   "b": "K:ACEVEDO",
    "tipo": "transbordo",
    "metros": 98,
    "min": 3.1
   },
   {
-   "a": "M:79",
-   "b": "T:75",
+   "a": "M:MIRAFLORES",
+   "b": "T:MIRAFLORES",
    "tipo": "transbordo",
    "metros": 39,
    "min": 5.37
   },
   {
-   "a": "T:75",
-   "b": "M:79",
+   "a": "T:MIRAFLORES",
+   "b": "M:MIRAFLORES",
    "tipo": "transbordo",
    "metros": 39,
    "min": 3.08
   },
   {
-   "a": "H:78",
-   "b": "T:78",
+   "a": "H:ORIENTE",
+   "b": "T:ORIENTE",
    "tipo": "transbordo",
    "metros": 33,
    "min": 5.37
   },
   {
-   "a": "T:78",
-   "b": "H:78",
+   "a": "T:ORIENTE",
+   "b": "H:ORIENTE",
    "tipo": "transbordo",
    "metros": 33,
    "min": 3.11
   },
   {
-   "a": "T:71",
-   "b": "2:611",
+   "a": "T:SAN JOSE",
+   "b": "2:SAN JOSE",
    "tipo": "transbordo",
    "metros": 88,
    "min": 5.14
   },
   {
-   "a": "2:611",
-   "b": "T:71",
+   "a": "2:SAN JOSE",
+   "b": "T:SAN JOSE",
    "tipo": "transbordo",
    "metros": 88,
    "min": 5.37
   },
   {
-   "a": "1:36",
-   "b": "2:636",
+   "a": "1:UNIVERSIDAD DE MEDELLIN",
+   "b": "2:UNIVERSIDAD DE MEDELLIN",
    "tipo": "transbordo",
    "metros": 0,
    "min": 5.14
   },
   {
-   "a": "2:636",
-   "b": "1:36",
+   "a": "2:UNIVERSIDAD DE MEDELLIN",
+   "b": "1:UNIVERSIDAD DE MEDELLIN",
    "tipo": "transbordo",
    "metros": 0,
    "min": 4.38
   },
   {
-   "a": "1:37",
-   "b": "2:637",
+   "a": "1:LOS ALPES",
+   "b": "2:LOS ALPES",
    "tipo": "transbordo",
    "metros": 0,
    "min": 5.14
   },
   {
-   "a": "2:637",
-   "b": "1:37",
+   "a": "2:LOS ALPES",
+   "b": "1:LOS ALPES",
    "tipo": "transbordo",
    "metros": 0,
    "min": 4.38
   },
   {
-   "a": "1:38",
-   "b": "2:638",
+   "a": "1:LA PALMA",
+   "b": "2:LA PALMA",
    "tipo": "transbordo",
    "metros": 0,
    "min": 5.14
   },
   {
-   "a": "2:638",
-   "b": "1:38",
+   "a": "2:LA PALMA",
+   "b": "1:LA PALMA",
    "tipo": "transbordo",
    "metros": 0,
    "min": 4.38
   },
   {
-   "a": "1:38",
-   "b": "O:1471",
+   "a": "1:LA PALMA",
+   "b": "O:LA PALMA",
    "tipo": "transbordo",
-   "metros": 229,
+   "metros": 207,
    "min": 6.0
   },
   {
-   "a": "O:1471",
-   "b": "1:38",
+   "a": "O:LA PALMA",
+   "b": "1:LA PALMA",
    "tipo": "transbordo",
-   "metros": 229,
+   "metros": 207,
    "min": 4.38
   },
   {
-   "a": "1:38",
-   "b": "O:1472",
-   "tipo": "transbordo",
-   "metros": 186,
-   "min": 6.0
-  },
-  {
-   "a": "O:1472",
-   "b": "1:38",
-   "tipo": "transbordo",
-   "metros": 186,
-   "min": 4.38
-  },
-  {
-   "a": "1:39",
-   "b": "2:639",
+   "a": "1:PARQUE BELEN",
+   "b": "2:PARQUE BELEN",
    "tipo": "transbordo",
    "metros": 0,
    "min": 5.14
   },
   {
-   "a": "2:639",
-   "b": "1:39",
+   "a": "2:PARQUE BELEN",
+   "b": "1:PARQUE BELEN",
    "tipo": "transbordo",
    "metros": 0,
    "min": 4.38
   },
   {
-   "a": "1:40",
-   "b": "2:640",
+   "a": "1:ROSALES",
+   "b": "2:ROSALES",
    "tipo": "transbordo",
    "metros": 0,
    "min": 5.14
   },
   {
-   "a": "2:640",
-   "b": "1:40",
+   "a": "2:ROSALES",
+   "b": "1:ROSALES",
    "tipo": "transbordo",
    "metros": 0,
    "min": 4.38
   },
   {
-   "a": "1:41",
-   "b": "2:641",
+   "a": "1:FATIMA",
+   "b": "2:FATIMA",
    "tipo": "transbordo",
    "metros": 0,
    "min": 5.14
   },
   {
-   "a": "2:641",
-   "b": "1:41",
+   "a": "2:FATIMA",
+   "b": "1:FATIMA",
    "tipo": "transbordo",
    "metros": 0,
    "min": 4.38
   },
   {
-   "a": "1:42",
-   "b": "2:642",
+   "a": "1:NUTIBARA",
+   "b": "2:NUTIBARA",
    "tipo": "transbordo",
    "metros": 0,
    "min": 5.14
   },
   {
-   "a": "2:642",
-   "b": "1:42",
+   "a": "2:NUTIBARA",
+   "b": "1:NUTIBARA",
    "tipo": "transbordo",
    "metros": 0,
    "min": 4.38
   },
   {
-   "a": "1:50",
-   "b": "2:650",
+   "a": "1:PALOS VERDES",
+   "b": "2:PALOS VERDES",
    "tipo": "transbordo",
    "metros": 69,
    "min": 5.14
   },
   {
-   "a": "2:650",
-   "b": "1:50",
+   "a": "2:PALOS VERDES",
+   "b": "1:PALOS VERDES",
    "tipo": "transbordo",
    "metros": 69,
    "min": 4.38
   },
   {
-   "a": "1:51",
-   "b": "2:651",
+   "a": "1:GARDEL",
+   "b": "2:GARDEL",
    "tipo": "transbordo",
    "metros": 0,
    "min": 5.14
   },
   {
-   "a": "2:651",
-   "b": "1:51",
+   "a": "2:GARDEL",
+   "b": "1:GARDEL",
    "tipo": "transbordo",
    "metros": 0,
    "min": 4.38
   },
   {
-   "a": "1:52",
-   "b": "2:652",
+   "a": "1:MANRIQUE",
+   "b": "2:MANRIQUE",
    "tipo": "transbordo",
    "metros": 0,
    "min": 5.14
   },
   {
-   "a": "2:652",
-   "b": "1:52",
+   "a": "2:MANRIQUE",
+   "b": "1:MANRIQUE",
    "tipo": "transbordo",
    "metros": 0,
    "min": 4.38
   },
   {
-   "a": "1:53",
-   "b": "2:653",
+   "a": "1:LAS ESMERALDAS",
+   "b": "2:LAS ESMERALDAS",
    "tipo": "transbordo",
    "metros": 0,
    "min": 5.14
   },
   {
-   "a": "2:653",
-   "b": "1:53",
+   "a": "2:LAS ESMERALDAS",
+   "b": "1:LAS ESMERALDAS",
    "tipo": "transbordo",
    "metros": 0,
    "min": 4.38
   },
   {
-   "a": "1:54",
-   "b": "2:654",
+   "a": "1:BERLIN",
+   "b": "2:BERLIN",
    "tipo": "transbordo",
    "metros": 0,
    "min": 5.14
   },
   {
-   "a": "2:654",
-   "b": "1:54",
+   "a": "2:BERLIN",
+   "b": "1:BERLIN",
    "tipo": "transbordo",
    "metros": 0,
    "min": 4.38
   },
   {
-   "a": "1:55",
-   "b": "2:655",
+   "a": "1:PARQUE ARANJUEZ",
+   "b": "2:PARQUE ARANJUEZ",
    "tipo": "transbordo",
    "metros": 0,
    "min": 5.14
   },
   {
-   "a": "2:655",
-   "b": "1:55",
+   "a": "2:PARQUE ARANJUEZ",
+   "b": "1:PARQUE ARANJUEZ",
    "tipo": "transbordo",
    "metros": 0,
    "min": 4.38
   },
   {
-   "a": "1:14",
-   "b": "2:714",
+   "a": "1:INDUSTRIALES",
+   "b": "2:INDUSTRIALES",
    "tipo": "transbordo",
    "metros": 28,
    "min": 5.14
   },
   {
-   "a": "2:714",
-   "b": "1:14",
+   "a": "2:INDUSTRIALES",
+   "b": "1:INDUSTRIALES",
    "tipo": "transbordo",
    "metros": 28,
    "min": 4.38
   },
   {
-   "a": "2:638",
-   "b": "O:1471",
+   "a": "2:LA PALMA",
+   "b": "O:LA PALMA",
    "tipo": "transbordo",
-   "metros": 229,
+   "metros": 207,
    "min": 6.0
   },
   {
-   "a": "O:1471",
-   "b": "2:638",
+   "a": "O:LA PALMA",
+   "b": "2:LA PALMA",
    "tipo": "transbordo",
-   "metros": 229,
-   "min": 5.14
-  },
-  {
-   "a": "2:638",
-   "b": "O:1472",
-   "tipo": "transbordo",
-   "metros": 186,
-   "min": 6.0
-  },
-  {
-   "a": "O:1472",
-   "b": "2:638",
-   "tipo": "transbordo",
-   "metros": 186,
+   "metros": 207,
    "min": 5.14
   }
  ]
