@@ -43,6 +43,7 @@ LINEAS = {
 }
 CAMINATA_TRANSBORDO_MIN = 3     # supuesto documentado en README
 RADIO_TRANSBORDO_M = 250        # estaciones de distinto nombre a menos de esto = transbordo peatonal
+RADIO_MISMO_NOMBRE_M = 700      # mismo nombre en otra linea solo cuenta como transbordo si esta cerca
 
 
 def norm(s) -> str:
@@ -59,6 +60,26 @@ def codigo_linea(v) -> str | None:
 
 def props(f) -> dict:
     return {k.lower(): v for k, v in (f.get("properties") or {}).items()}
+
+
+# Tildes que faltan en la capa oficial
+CORRECCIONES = {"BERLIN": "Berlín", "CORDOBA": "Córdoba", "SANTA LUCIA": "Santa Lucía", "COLON": "Colón"}
+
+
+def limpiar_nombre(label) -> str:
+    """'Estación Acevedo (Línea A)' -> 'Acevedo'; 'Parada Barrio Pilarica CL 73 x CR 72A' -> 'Pilarica'."""
+    n = re.sub(r"\s+", " ", str(label or "")).strip()
+    n = re.sub(r"\s*\(L[IÍ]NEA [^)]*\)\s*$", "", n, flags=re.I)                 # sufijo "(Línea A)"
+    n = re.sub(r"^(ESTACI[OÓ]N|PARADERO|PARADA)\s+", "", n, flags=re.I)
+    n = re.sub(r"^INTEGRACI[OÓ]N\s+(ESTACI[OÓ]N\s+)?", "", n, flags=re.I)
+    n = re.sub(r"^BARRIO\s+(?!COLOMBIA|COL[OÓ]N)", "", n, flags=re.I)            # "Barrio Laureles" -> "Laureles"
+    n = re.sub(r"\s+(BUSES\s+)?((CR|CL|AV|TRANVERSAL|TRANSVERSAL)\s+\d.*)$", "", n, flags=re.I)  # direcciones
+    n = n.strip()
+    partes = n.split(" ", 1)
+    if len(partes) == 2 and partes[0].upper() == "BARRIO":
+        n = partes[0].capitalize() + " " + CORRECCIONES.get(norm(partes[1]), partes[1])
+    n = CORRECCIONES.get(norm(n), n)
+    return n[:1].upper() + n[1:]
 
 
 def haversine(a, b) -> float:
@@ -118,14 +139,13 @@ def main(est_path, lin_path, horas_path=None):
     for f in est:
         p = props(f)
         c = codigo_linea(p.get("linea"))
-        codigo = p.get("estacion")  # en la capa real es un codigo numerico compartido entre lineas
-        nombre = str(p.get("label") or codigo or "").strip()
-        nombre = re.sub(r"^(ESTACI[OÓ]N|PARADA|PARADERO)\s+", "", nombre, flags=re.I)
+        # "estacion" es un codigo numerico (y cambia entre sentidos en la linea O): el nombre sale de "label"
+        nombre = limpiar_nombre(p.get("label"))
         if not c or not nombre or not f.get("geometry") or f["geometry"]["type"] != "Point":
             descartadas[str(p.get("linea"))] += 1
             continue
-        clave = norm(codigo) if codigo not in (None, "") else norm(nombre)
-        puntos[(c, clave)].append((f["geometry"]["coordinates"][:2], nombre))
+        # Clave por nombre: une los puntos de ambos sentidos de la misma parada
+        puntos[(c, norm(nombre))].append((f["geometry"]["coordinates"][:2], nombre))
     if descartadas:
         print("Puntos descartados por linea desconocida o sin geometria:", dict(descartadas))
 
@@ -169,7 +189,7 @@ def main(est_path, lin_path, horas_path=None):
             aristas.append({"a": a, "b": b, "min": round(LINEAS[c][1] * d / total, 2),
                             "tipo": "viaje", "linea": c})
 
-    # 4) Transbordos: mismo nombre en otra linea, o a menos de RADIO_TRANSBORDO_M
+    # 4) Transbordos: mismo nombre en otra linea (y cerca), o a menos de RADIO_TRANSBORDO_M
     ids = list(nodos)
     for i, u in enumerate(ids):
         for v in ids[i + 1:]:
@@ -177,7 +197,7 @@ def main(est_path, lin_path, horas_path=None):
             if nu["linea"] == nv["linea"]:
                 continue
             d = haversine((nu["lon"], nu["lat"]), (nv["lon"], nv["lat"]))
-            mismo = u.split(":", 1)[1] == v.split(":", 1)[1] or norm(nu["nombre"]) == norm(nv["nombre"])
+            mismo = norm(nu["nombre"]) == norm(nv["nombre"]) and d < RADIO_MISMO_NOMBRE_M
             if mismo or d < RADIO_TRANSBORDO_M:
                 for x, y in ((u, v), (v, u)):  # espera = media frecuencia de la linea a la que se sube
                     aristas.append({"a": x, "b": y, "tipo": "transbordo", "metros": round(d),
@@ -186,7 +206,7 @@ def main(est_path, lin_path, horas_path=None):
     red = {
         "fuente": "Metro de Medellin: capas Estaciones y Lineas Sistema Metro (CC BY-SA 4.0); "
                   "lamina Datos del Sistema (16/06/2021)",
-        "accesibilidad": "Segun el mapa oficial del Metro: todas las estaciones cuentan con al menos "
+        "accesibilidad": "Según el mapa oficial del Metro, todas las estaciones cuentan con al menos "
                          "un ingreso accesible.",
         "lineas": {c: {"modo": m, "min_recorrido": t, "frecuencia_pico_min": round(f, 2),
                        "capacidad_pas_hora_sentido": cap} for c, (m, t, f, cap) in LINEAS.items()},

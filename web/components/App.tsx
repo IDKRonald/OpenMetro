@@ -1,215 +1,513 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Est, Linea } from "./Mapa";
+import EstacionCombo, { type Grupo } from "./EstacionCombo";
+import LineaBadge from "./LineaBadge";
 
-const Mapa = dynamic(() => import("./Mapa"), { ssr: false, loading: () => <p className="p-4">Cargando mapa…</p> });
+const Mapa = dynamic(() => import("./Mapa"), {
+  ssr: false,
+  loading: () => <div className="flex h-full items-center justify-center bg-superficie text-suave">Cargando mapa…</div>,
+});
 
 type Dia = "habil" | "sabado" | "domingo";
-type Paso = { tipo: string; linea?: string; nombreLinea?: string; desde: string; hasta: string; estaciones: number; minutos: number; nivel?: string };
+type Modo = "tranquilo" | "rapido";
+type Paso = {
+  tipo: string; linea?: string; nombreLinea?: string; desde: string; hasta: string; estaciones: number; minutos: number;
+  nivel?: string; linea_desde?: string; linea_hacia?: string; metros?: number;
+};
 type Ruta = { error?: string; origen: string; destino: string; minutos_totales: number; transbordos: number; pasos: Paso[]; coordenadas: [number, number][]; nota: string };
 export type Afl = Record<string, Record<Dia, { serie: { hora: number; pasajeros: number }[]; rec: { hora_pico?: number; horas_tranquilas?: number[]; reduccion_vs_pico_pct?: number; error?: string } }>>;
+type Info = Record<string, { tipo: string; extremos: string }>;
 
-const DIAS: [Dia, string][] = [["habil", "Lunes a viernes"], ["sabado", "Sábado"], ["domingo", "Domingo o festivo"]];
-const NIVEL: Record<string, string> = { baja: "🟢 Poca gente", media: "🟡 Gente moderada", alta: "🔴 Mucha gente", "sin dato": "⚪ Sin dato" };
+const DIAS: [Dia, string, string][] = [["habil", "Lun – Vie", "lunes a viernes"], ["sabado", "Sábado", "sábado"], ["domingo", "Domingo", "domingo o festivo"]];
+const MODOS: [Modo, string][] = [["tranquilo", "Menos gente"], ["rapido", "Más rápida"]];
+const NIVEL: Record<string, { txt: string; cls: string; dot: string }> = {
+  baja: { txt: "Poca gente", cls: "bg-[#eef8ea] text-[#25661a]", dot: "bg-[#2e7a20]" },
+  media: { txt: "Gente moderada", cls: "bg-[#fdf3d7] text-[#7a4a00]", dot: "bg-[#b26b00]" },
+  alta: { txt: "Mucha gente", cls: "bg-[#fde8e6] text-[#9b1c13]", dot: "bg-[#c0261b]" },
+  "sin dato": { txt: "Sin dato de afluencia", cls: "bg-superficie text-suave", dot: "bg-[#8a8a85]" },
+};
+const TABS = [["ruta", "Ruta"], ["horas", "Horas tranquilas"], ["asistente", "Asistente"]] as const;
+type Tab = (typeof TABS)[number][0];
 
-export default function App({ lineas, estaciones, hallazgos, corte, nombres, colores, afluencia }: {
-  lineas: Linea[]; estaciones: Est[]; hallazgos: { linea: string; frase: string }[]; corte: string;
-  nombres: Record<string, string>; colores: Record<string, string>; afluencia: Afl;
+export const fmtHora = (h: number) => `${h % 12 || 12}:00 ${h < 12 ? "a. m." : "p. m."}`;
+const fmtNum = (n: number) => n.toLocaleString("es-CO");
+
+export default function App({ lineas, estaciones, grupos, hallazgos, corte, colores, info, afluencia }: {
+  lineas: Linea[]; estaciones: Est[]; grupos: Grupo[]; hallazgos: { linea: string; frase: string }[]; corte: string;
+  colores: Record<string, string>; info: Info; afluencia: Afl;
 }) {
+  const [tab, setTab] = useState<Tab>("ruta");
   const [origen, setOrigen] = useState("");
   const [destino, setDestino] = useState("");
   const [dia, setDia] = useState<Dia>("habil");
   const [hora, setHora] = useState(10);
-  const [modo, setModo] = useState<"tranquilo" | "rapido">("tranquilo");
+  const [modo, setModo] = useState<Modo>("tranquilo");
   const [ruta, setRuta] = useState<Ruta | null>(null);
   const [cargando, setCargando] = useState(false);
   const [lineaVer, setLineaVer] = useState("A");
   const [grande, setGrande] = useState(false);
+  const resultado = useRef<HTMLDivElement>(null);
+
+  const lineasDe = useMemo(() => Object.fromEntries(estaciones.map((e) => [e.nombre, e.lineas])), [estaciones]);
 
   useEffect(() => {
     const d = new Date(); const h = d.getHours();
     setDia(d.getDay() === 6 ? "sabado" : d.getDay() === 0 ? "domingo" : "habil");
     setHora(h < 4 ? 10 : Math.min(h, 22));
+    try { setGrande(localStorage.getItem("texto-grande") === "1"); } catch { /* sin almacenamiento */ }
   }, []);
 
-  async function buscar(o = origen, d = destino) {
+  useEffect(() => {
+    document.documentElement.style.fontSize = grande ? "118.75%" : "";
+    try { localStorage.setItem("texto-grande", grande ? "1" : "0"); } catch { /* sin almacenamiento */ }
+  }, [grande]);
+
+  async function buscar(o = origen, d = destino, opts?: { dia?: Dia; hora?: number; modo?: Modo }) {
     if (!o || !d) return;
     setCargando(true);
-    const r = await fetch(`/api/ruta?${new URLSearchParams({ origen: o, destino: d, dia, hora: String(hora), modo })}`);
-    const j = await r.json();
-    setRuta(j); setCargando(false);
-    if (j.pasos?.[0]?.linea) setLineaVer(j.pasos[0].linea);
+    try {
+      const q = new URLSearchParams({ origen: o, destino: d, dia: opts?.dia ?? dia, hora: String(opts?.hora ?? hora), modo: opts?.modo ?? modo });
+      const j = await (await fetch(`/api/ruta?${q}`)).json();
+      setRuta(j);
+      if (j.pasos?.[0]?.linea) setLineaVer(j.pasos[0].linea);
+    } catch {
+      setRuta({ error: "No pudimos calcular la ruta. Revisa tu conexión e intenta de nuevo." } as Ruta);
+    }
+    setCargando(false);
+  }
+
+  // Si ya hay una ruta, se recalcula al cambiar día, hora o preferencia.
+  function cambiar(p: { dia?: Dia; hora?: number; modo?: Modo }) {
+    if (p.dia) setDia(p.dia);
+    if (p.hora != null) setHora(p.hora);
+    if (p.modo) setModo(p.modo);
+    if (ruta && !ruta.error) buscar(origen, destino, p);
   }
 
   function tocarEstacion(n: string) {
+    setTab("ruta");
     if (!origen || (origen && destino)) { setOrigen(n); setDestino(""); setRuta(null); }
-    else { setDestino(n); buscar(origen, n); }
+    else if (n !== origen) { setDestino(n); buscar(origen, n); }
   }
 
-  const sel = "w-full rounded-lg border-2 border-neutral-800 bg-white px-3 py-3 text-lg text-neutral-900 focus:outline-none focus:ring-4 focus:ring-neutral-950 focus:ring-offset-2";
+  function intercambiar() {
+    setOrigen(destino); setDestino(origen);
+    if (origen && destino) buscar(destino, origen);
+  }
+
   const afl = afluencia[lineaVer]?.[dia];
-  const max = Math.max(1, ...(afl?.serie.map((s) => s.pasajeros) ?? [1]));
+  const diaTxt = DIAS.find((d) => d[0] === dia)![2];
 
   return (
-    <div className={`min-h-screen bg-white text-neutral-900 ${grande ? "text-xl" : ""}`}>
-      <a href="#buscador" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-[var(--metro)] focus:p-3">Saltar al buscador de rutas</a>
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b-4 border-neutral-950 bg-[var(--metro)] px-4 py-3 text-neutral-950">
-        <div>
-          <h1 className="text-2xl font-extrabold">Metro sin Barreras</h1>
-          <p className="text-base font-medium">Viaja en el Metro de Medellín cuando hay menos gente</p>
+    <div className="flex min-h-dvh flex-col bg-white text-foreground lg:h-dvh">
+      <a href="#contenido" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-metro focus:px-4 focus:py-3 focus:font-semibold">
+        Saltar al buscador de rutas
+      </a>
+
+      <header className="flex items-center justify-between gap-3 border-b border-borde px-4 py-3 sm:px-5">
+        <div className="flex min-w-0 items-center gap-3">
+          <Logo />
+          <div className="min-w-0">
+            <h1 className="text-[1.05rem] font-semibold leading-tight tracking-tight">Metro sin barreras</h1>
+            <p className="truncate text-[0.8rem] text-suave">Viaja en el Metro de Medellín cuando hay menos gente</p>
+          </div>
         </div>
-        <button onClick={() => setGrande(!grande)} aria-pressed={grande}
-          className="rounded-lg border-2 border-neutral-950 bg-white px-4 py-2 text-lg font-bold hover:bg-neutral-950 hover:text-[var(--metro)] focus:outline-none focus:ring-4 focus:ring-neutral-950 focus:ring-offset-2">
-          {grande ? "A− Texto normal" : "A+ Texto grande"}
+        <button type="button" onClick={() => setGrande(!grande)} aria-pressed={grande}
+          className={`flex shrink-0 items-center gap-2 rounded-full border px-3 py-2 text-sm font-medium transition-colors ${grande ? "border-metro-oscuro bg-metro-suave" : "border-borde hover:border-borde-fuerte"}`}>
+          <span aria-hidden="true" className="font-semibold">A<span className="text-[0.7em]">A</span></span>
+          <span className="sr-only sm:not-sr-only">Texto grande</span>
         </button>
       </header>
 
-      <main className="grid gap-0 lg:grid-cols-[420px_1fr]">
-        <section id="buscador" aria-labelledby="t-buscar" className="space-y-4 border-r-2 border-neutral-200 p-4 lg:max-h-[calc(100vh-76px)] lg:overflow-y-auto">
-          <h2 id="t-buscar" className="text-xl font-bold text-[var(--metro-oscuro)]">¿A dónde vas?</h2>
-          <form onSubmit={(e) => { e.preventDefault(); buscar(); }} className="space-y-3">
-            <label className="block font-semibold">Estación de origen
-              <select className={sel} value={origen} onChange={(e) => setOrigen(e.target.value)} required>
-                <option value="">Elige una estación</option>
-                {estaciones.map((e) => <option key={e.nombre} value={e.nombre}>{e.nombre} ({e.lineas.join(", ")})</option>)}
-              </select>
-            </label>
-            <label className="block font-semibold">Estación de destino
-              <select className={sel} value={destino} onChange={(e) => setDestino(e.target.value)} required>
-                <option value="">Elige una estación</option>
-                {estaciones.map((e) => <option key={e.nombre} value={e.nombre}>{e.nombre} ({e.lineas.join(", ")})</option>)}
-              </select>
-            </label>
-            <div className="grid grid-cols-2 gap-3">
-              <label className="block font-semibold">Día
-                <select className={sel} value={dia} onChange={(e) => setDia(e.target.value as Dia)}>
-                  {DIAS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
-                </select>
-              </label>
-              <label className="block font-semibold">Hora de salida
-                <select className={sel} value={hora} onChange={(e) => setHora(+e.target.value)}>
-                  {Array.from({ length: 19 }, (_, i) => i + 4).map((h) => <option key={h} value={h}>{h}:00</option>)}
-                </select>
-              </label>
-            </div>
-            <fieldset className="space-y-2">
-              <legend className="font-semibold">Prefiero</legend>
-              {([["tranquilo", "Ruta con menos aglomeración"], ["rapido", "Ruta más rápida"]] as const).map(([v, t]) => (
-                <label key={v} className="flex items-center gap-3 rounded-lg border-2 border-neutral-300 p-3 has-[:checked]:border-[var(--metro-oscuro)] has-[:checked]:bg-[var(--metro-suave)]">
-                  <input type="radio" name="modo" value={v} checked={modo === v} onChange={() => setModo(v)} className="h-5 w-5 accent-[var(--metro-oscuro)]" /> {t}
-                </label>
-              ))}
-            </fieldset>
-            <button type="submit" disabled={cargando}
-              className="w-full rounded-lg border-2 border-neutral-950 bg-[var(--metro)] py-4 text-lg font-bold text-neutral-950 hover:bg-[var(--metro-claro-hover)] focus:outline-none focus:ring-4 focus:ring-neutral-950 focus:ring-offset-2 disabled:opacity-60">
-              {cargando ? "Calculando…" : "Calcular ruta"}
-            </button>
-          </form>
+      <main className="grid flex-1 grid-cols-[minmax(0,1fr)] lg:min-h-0 lg:grid-cols-[minmax(380px,460px)_minmax(0,1fr)]">
+        <section id="contenido" aria-label="Planear viaje" className="flex flex-col border-borde lg:min-h-0 lg:border-r">
+          <Tabs tab={tab} setTab={setTab} />
 
-          <div aria-live="polite">
-            {ruta?.error && <p role="alert" className="rounded-lg border-2 border-red-700 bg-red-50 p-3">{ruta.error}</p>}
-            {ruta && !ruta.error && (
-              <article className="space-y-3 rounded-xl border-2 border-[var(--metro-oscuro)] p-4">
-                <h3 className="text-lg font-bold">{ruta.origen} → {ruta.destino}</h3>
-                <p className="text-lg">Unos <strong>{ruta.minutos_totales} minutos</strong> · {ruta.transbordos} transbordo{ruta.transbordos === 1 ? "" : "s"}</p>
-                <ol className="space-y-2">
-                  {ruta.pasos.map((p, i) => (
-                    <li key={i} className="rounded-lg bg-neutral-100 p-3" style={p.linea ? { borderLeft: `8px solid ${colores[p.linea]}` } : {}}>
-                      {p.tipo === "viaje" ? (<>
-                        <p className="font-bold">{p.nombreLinea}</p>
-                        <p>De {p.desde} a {p.hasta} · {p.estaciones} estacion{p.estaciones === 1 ? "" : "es"} · {p.minutos} min</p>
-                        <p>{NIVEL[p.nivel ?? "sin dato"]} a esta hora</p>
-                      </>) : <p>🚶 Transbordo: de {p.desde} a {p.hasta} · ~{p.minutos} min con espera</p>}
-                    </li>
+          <div className="flex-1 lg:overflow-y-auto">
+            {/* Ruta */}
+            <div role="tabpanel" id="panel-ruta" aria-labelledby="tab-ruta" hidden={tab !== "ruta"} className="space-y-5 p-4 sm:p-5">
+              <h2 className="text-2xl font-semibold tracking-tight">¿A dónde vas?</h2>
+              <form onSubmit={(e) => { e.preventDefault(); buscar(); }} className="space-y-5">
+                <div className="relative rounded-2xl border border-borde-fuerte bg-white pr-12">
+                  <EstacionCombo etiqueta="Estación de origen" placeholder="Estación de origen" marcador="origen" valor={origen}
+                    onCambio={(v) => { setOrigen(v); if (!v) setRuta(null); }} grupos={grupos} lineasDe={lineasDe} colores={colores} tipos={info} />
+                  <div className="ml-[3.2rem] mr-2 border-t border-borde" aria-hidden="true" />
+                  <span aria-hidden="true" className="pointer-events-none absolute left-[1.45rem] top-[2.35rem] h-6 border-l-2 border-dotted border-borde-fuerte" />
+                  <EstacionCombo etiqueta="Estación de destino" placeholder="Estación de destino" marcador="destino" valor={destino}
+                    onCambio={(v) => { setDestino(v); if (!v) setRuta(null); }} grupos={grupos} lineasDe={lineasDe} colores={colores} tipos={info} />
+                  <button type="button" onClick={intercambiar} aria-label="Intercambiar origen y destino" title="Intercambiar origen y destino"
+                    className="absolute right-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-borde bg-white text-foreground shadow-sm transition hover:border-borde-fuerte active:scale-95">
+                    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M6 3v12M6 3L3 6M6 3l3 3M12 15V3M12 15l-3-3M12 15l3-3" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
+                  <Segmentado nombre="dia" leyenda="Día" opciones={DIAS.map(([v, t]) => [v, t])} valor={dia} onCambio={(v) => cambiar({ dia: v as Dia })} />
+                  <label className="block">
+                    <span className="mb-1.5 block text-sm font-medium text-suave">Hora de salida</span>
+                    <span className="relative block">
+                      <select value={hora} onChange={(e) => cambiar({ hora: +e.target.value })}
+                        className="h-11 w-full appearance-none rounded-xl border border-borde-fuerte bg-white pl-3 pr-9 font-medium sm:w-36">
+                        {Array.from({ length: 19 }, (_, i) => i + 4).map((h) => <option key={h} value={h}>{fmtHora(h)}</option>)}
+                      </select>
+                      <Chevron />
+                    </span>
+                  </label>
+                </div>
+
+                <Segmentado nombre="modo" leyenda="Prefiero" opciones={MODOS} valor={modo} onCambio={(v) => cambiar({ modo: v as Modo })} />
+
+                <button type="submit" disabled={cargando || !origen || !destino}
+                  className="flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-metro text-[1.05rem] font-semibold text-foreground transition hover:bg-metro-hover active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-superficie disabled:text-suave">
+                  {cargando && <span aria-hidden="true" className="anim-girar h-4 w-4 rounded-full border-2 border-foreground/30 border-t-foreground" />}
+                  {cargando ? "Buscando ruta…" : "Buscar ruta"}
+                </button>
+              </form>
+
+              <div ref={resultado} aria-live="polite" aria-busy={cargando}>
+                {ruta?.error && (
+                  <p role="alert" className="anim-aparecer rounded-xl border border-[#f3c1bc] bg-[#fdf1f0] p-4 text-[#9b1c13]">{ruta.error}</p>
+                )}
+                {ruta && !ruta.error && <Resultado ruta={ruta} colores={colores} info={info} hora={hora} diaTxt={diaTxt} modo={modo} />}
+                {!ruta && (
+                  <p className="flex items-center gap-2 text-sm text-suave">
+                    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="8" cy="8" r="6.5" /><path d="M8 7v4M8 5v.01" strokeLinecap="round" /></svg>
+                    También puedes tocar dos estaciones en el mapa.
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Horas tranquilas */}
+            <div role="tabpanel" id="panel-horas" aria-labelledby="tab-horas" hidden={tab !== "horas"} className="space-y-5 p-4 sm:p-5">
+              <h2 className="text-2xl font-semibold tracking-tight">¿A qué hora hay menos gente?</h2>
+              <Segmentado nombre="dia-horas" leyenda="Día" opciones={DIAS.map(([v, t]) => [v, t])} valor={dia} onCambio={(v) => setDia(v as Dia)} />
+              <fieldset>
+                <legend className="mb-2 text-sm font-medium text-suave">Línea</legend>
+                <div className="flex flex-wrap gap-1.5">
+                  {grupos.map(({ linea: l }) => (
+                    <label key={l} title={`${info[l].tipo} ${l}: ${info[l].extremos}`}
+                      className="cursor-pointer rounded-full p-1 ring-metro-oscuro transition has-[:checked]:ring-2 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-foreground">
+                      <input type="radio" name="linea-ver" value={l} checked={lineaVer === l} onChange={() => setLineaVer(l)} className="sr-only" />
+                      <LineaBadge linea={l} color={colores[l]} size="lg" />
+                      <span className="sr-only">{info[l].tipo} {l}, {info[l].extremos}</span>
+                    </label>
                   ))}
-                </ol>
-                <p className="text-sm text-neutral-700">{ruta.nota}</p>
+                </div>
+              </fieldset>
+
+              <article key={`${lineaVer}-${dia}`} className="anim-aparecer space-y-4 rounded-2xl border border-borde p-4">
+                <header className="flex items-center gap-3">
+                  <LineaBadge linea={lineaVer} color={colores[lineaVer]} size="lg" />
+                  <div>
+                    <h3 className="font-semibold leading-tight">{info[lineaVer].tipo} {lineaVer}</h3>
+                    <p className="text-sm text-suave">{info[lineaVer].extremos}</p>
+                  </div>
+                </header>
+                {afl?.rec && !afl.rec.error ? (
+                  <div>
+                    <p className="text-sm text-suave">Mejor hora para viajar ({diaTxt})</p>
+                    <p className="text-3xl font-semibold tracking-tight text-metro-oscuro">{fmtHora(afl.rec.horas_tranquilas![0])}</p>
+                    <p className="mt-1 text-[0.95rem]">
+                      {String(afl.rec.reduccion_vs_pico_pct).replace(".", ",")} % menos personas que a las {fmtHora(afl.rec.hora_pico!)}, la hora pico.
+                    </p>
+                    {afl.rec.horas_tranquilas!.length > 1 && (
+                      <p className="mt-1 text-sm text-suave">También tranquilas: {afl.rec.horas_tranquilas!.slice(1).map(fmtHora).join(" y ")}</p>
+                    )}
+                  </div>
+                ) : <p className="text-suave">No hay datos de afluencia para esta línea.</p>}
+                {afl?.serie?.length ? <Grafica serie={afl.serie} hora={hora} tranquilas={afl.rec.horas_tranquilas ?? []} pico={afl.rec.hora_pico} diaTxt={diaTxt} /> : null}
               </article>
-            )}
+
+              <details className="group rounded-2xl border border-borde">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 p-4 font-medium">
+                  Lo que dicen los datos
+                  <Chevron className="static transition-transform group-open:rotate-180" />
+                </summary>
+                <ul className="space-y-2 px-4 pb-4 text-[0.95rem] text-suave">
+                  {hallazgos.slice(0, 6).map((h) => <li key={h.linea} className="border-l-2 border-metro pl-3">{limpiarFrase(h.frase)}</li>)}
+                </ul>
+              </details>
+            </div>
+
+            {/* Asistente */}
+            <div role="tabpanel" id="panel-asistente" aria-labelledby="tab-asistente" hidden={tab !== "asistente"} className="p-4 sm:p-5">
+              <Chat onRuta={(r) => setRuta(r)} verRuta={() => setTab("ruta")} />
+            </div>
           </div>
 
-          <section aria-labelledby="t-horas" className="space-y-2">
-            <h2 id="t-horas" className="text-xl font-bold text-[var(--metro-oscuro)]">¿A qué hora hay menos gente?</h2>
-            <label className="block font-semibold">Línea
-              <select className={sel} value={lineaVer} onChange={(e) => setLineaVer(e.target.value)}>
-                {Object.keys(nombres).map((l) => <option key={l} value={l}>{nombres[l]}</option>)}
-              </select>
-            </label>
-            {afl?.rec && !afl.rec.error && (
-              <p className="rounded-lg border-l-8 border-[var(--metro)] bg-[var(--metro-suave)] p-3 text-lg">
-                Mejores horas ({DIAS.find((d) => d[0] === dia)![1].toLowerCase()}): <strong>{afl.rec.horas_tranquilas!.map((h) => `${h}:00`).join(", ")}</strong>.
-                {" "}Hora pico: <strong>{afl.rec.hora_pico}:00</strong>. A las {afl.rec.horas_tranquilas![0]}:00 viajan {afl.rec.reduccion_vs_pico_pct}% menos personas que en la hora pico.
+          <footer className="border-t border-borde px-4 py-3 text-xs text-suave sm:px-5">
+            <details>
+              <summary className="cursor-pointer">Fuentes y accesibilidad</summary>
+              <p className="mt-2 leading-relaxed">
+                Datos abiertos del Metro de Medellín: afluencia 2019–2026 (corte {corte}), capas de estaciones y líneas (CC BY-SA 4.0) y lámina
+                &quot;Datos del Sistema&quot;. Según el mapa oficial del Metro, todas las estaciones cuentan con al menos un ingreso accesible.
               </p>
-            )}
-            <figure>
-              <div className="flex h-40 items-end gap-[2px]" aria-hidden="true">
-                {afl?.serie.map((s) => (
-                  <div key={s.hora} className="flex-1 rounded-t" title={`${s.hora}:00 – ${s.pasajeros.toLocaleString("es-CO")} pasajeros`}
-                    style={{ height: `${(100 * s.pasajeros) / max}%`, background: s.hora === hora ? "#111" : colores[lineaVer] }} />
-                ))}
-              </div>
-              <div className="flex justify-between text-sm text-neutral-700" aria-hidden="true"><span>4:00</span><span>12:00</span><span>22:00</span></div>
-              <figcaption className="text-sm text-neutral-700">Pasajeros promedio por hora, {DIAS.find((d) => d[0] === dia)![1].toLowerCase()} (2025–2026). En negro, la hora elegida.</figcaption>
-              <table className="sr-only"><caption>Pasajeros por hora</caption><tbody>
-                {afl?.serie.map((s) => <tr key={s.hora}><th>{s.hora}:00</th><td>{s.pasajeros}</td></tr>)}
-              </tbody></table>
-            </figure>
-          </section>
-
-          <Chat onRuta={(r) => setRuta(r)} />
-
-          <section aria-labelledby="t-hall" className="space-y-2">
-            <h2 id="t-hall" className="text-xl font-bold text-[var(--metro-oscuro)]">Lo que dicen los datos</h2>
-            <ul className="list-disc space-y-1 pl-5">{hallazgos.slice(0, 6).map((h) => <li key={h.linea}>{h.frase.replace(/la linea LINEA /i, "la línea ")}</li>)}</ul>
-          </section>
-          <footer className="border-t-4 border-[var(--metro)] pt-3 text-sm text-neutral-700">
-            Fuente: datos abiertos del Metro de Medellín (afluencia 2019–2026, corte {corte}; capas de estaciones y líneas, CC BY-SA 4.0) y lámina &quot;Datos del Sistema&quot;.
-            Según el mapa oficial del Metro, todas las estaciones cuentan con al menos un ingreso accesible.
+            </details>
           </footer>
         </section>
 
-        <section aria-label="Mapa" className="h-[60vh] lg:h-[calc(100vh-76px)] lg:sticky lg:top-0">
-          <Mapa lineas={lineas} estaciones={estaciones} ruta={ruta && !ruta.error ? ruta.coordenadas : null} onEstacion={tocarEstacion} />
+        <section id="mapa" aria-label="Mapa" className="relative scroll-mt-2 h-[55vh] border-t border-borde lg:h-auto lg:border-t-0">
+          <Mapa lineas={lineas} estaciones={estaciones} ruta={ruta && !ruta.error ? ruta.coordenadas : null}
+            origen={origen} destino={destino} onEstacion={tocarEstacion} />
         </section>
       </main>
     </div>
   );
 }
 
-function Chat({ onRuta }: { onRuta: (r: Ruta) => void }) {
-  const [msgs, setMsgs] = useState<{ role: "user" | "assistant"; content: string }[]>([]);
+function Tabs({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  function tecla(e: React.KeyboardEvent, i: number) {
+    const n = TABS.length;
+    const j = e.key === "ArrowRight" ? (i + 1) % n : e.key === "ArrowLeft" ? (i - 1 + n) % n : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
+    if (j < 0) return;
+    e.preventDefault();
+    setTab(TABS[j][0]);
+    refs.current[j]?.focus();
+  }
+  return (
+    <div role="tablist" aria-label="Secciones" className="grid grid-cols-[auto_auto_auto] justify-start gap-1 border-b border-borde px-2 sm:px-4">
+      {TABS.map(([v, t], i) => (
+        <button key={v} ref={(el) => { refs.current[i] = el; }} id={`tab-${v}`} role="tab" type="button" aria-selected={tab === v}
+          aria-controls={`panel-${v}`} tabIndex={tab === v ? 0 : -1} onClick={() => setTab(v)} onKeyDown={(e) => tecla(e, i)}
+          className={`relative -mb-px px-2.5 py-3.5 leading-tight sm:px-3 text-[0.95rem] font-medium transition-colors ${tab === v ? "text-foreground" : "text-suave hover:text-foreground"}`}>
+          {t}
+          <span aria-hidden="true" className={`absolute inset-x-2 bottom-0 h-[3px] rounded-full bg-metro-oscuro transition-transform duration-200 ${tab === v ? "scale-x-100" : "scale-x-0"}`} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Segmentado({ nombre, leyenda, opciones, valor, onCambio }: {
+  nombre: string; leyenda: string; opciones: readonly (readonly [string, string])[]; valor: string; onCambio: (v: string) => void;
+}) {
+  return (
+    <fieldset className="min-w-0">
+      <legend className="mb-1.5 text-sm font-medium text-suave">{leyenda}</legend>
+      <div className="flex rounded-xl bg-superficie p-1">
+        {opciones.map(([v, t]) => (
+          <label key={v} className="relative flex-1 cursor-pointer rounded-lg px-2 py-2 text-center text-[0.95rem] font-medium text-suave transition
+            has-[:checked]:bg-white has-[:checked]:font-semibold has-[:checked]:text-foreground has-[:checked]:shadow-sm has-[:checked]:ring-2 has-[:checked]:ring-metro-oscuro
+            has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-foreground">
+            <input type="radio" name={nombre} value={v} checked={valor === v} onChange={() => onCambio(v)} className="sr-only" />
+            {t}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function Resultado({ ruta, colores, info, hora, diaTxt, modo }: {
+  ruta: Ruta; colores: Record<string, string>; info: Info; hora: number; diaTxt: string; modo: Modo;
+}) {
+  const viajes = ruta.pasos.filter((p) => p.tipo === "viaje");
+  return (
+    <article key={`${ruta.origen}-${ruta.destino}-${ruta.minutos_totales}-${hora}-${modo}`} className="anim-aparecer rounded-2xl border border-borde">
+      <header className="flex items-end justify-between gap-3 border-b border-borde p-4">
+        <div>
+          <h3 className="text-sm text-suave">{ruta.origen} → {ruta.destino}</h3>
+          <p className="mt-0.5 text-3xl font-semibold tracking-tight">
+            {ruta.minutos_totales} <span className="text-lg font-medium">min</span>
+          </p>
+          <p className="text-sm text-suave">
+            {ruta.transbordos === 0 ? "Sin transbordos" : `${ruta.transbordos} transbordo${ruta.transbordos === 1 ? "" : "s"}`} · {fmtHora(hora)}, {diaTxt}
+          </p>
+        </div>
+        <div className="flex flex-col items-end gap-2">
+          <div className="flex -space-x-1">
+          {[...new Set(viajes.map((p) => p.linea!))].map((l) => <span key={l} className="rounded-full ring-2 ring-white"><LineaBadge linea={l} color={colores[l]} size="lg" titulo={`Línea ${l}`} /></span>)}
+          </div>
+          <a href="#mapa" className="text-sm font-semibold text-metro-oscuro underline underline-offset-2 lg:hidden">Ver en el mapa</a>
+        </div>
+      </header>
+
+      <ol className="p-4">
+        {ruta.pasos.map((p, i) => {
+          const ultimo = i === ruta.pasos.length - 1;
+          if (p.tipo !== "viaje") {
+            const mismo = p.desde === p.hasta;
+            return (
+              <li key={i} className="flex gap-3 py-1">
+                <span className="flex w-8 justify-center" aria-hidden="true"><span className="w-0 border-l-2 border-dotted border-borde-fuerte" /></span>
+                <p className="flex items-center gap-2 py-2 text-sm text-suave">
+                  <Caminar />
+                  {mismo
+                    ? <>Cambia a la línea {p.linea_hacia} en {p.hasta} · ~{p.minutos} min</>
+                    : <>Camina de {p.desde} a {p.hasta}{p.metros ? ` (${p.metros} m)` : ""} · ~{p.minutos} min</>}
+                </p>
+              </li>
+            );
+          }
+          const n = NIVEL[p.nivel ?? "sin dato"];
+          const color = colores[p.linea!];
+          return (
+            <li key={i} className="flex gap-3">
+              <div className="flex w-8 flex-col items-center" aria-hidden="true">
+                <LineaBadge linea={p.linea!} color={color} size="lg" />
+                <span className="my-1 w-1 flex-1 rounded-full" style={{ background: color }} />
+                {ultimo && <span className="h-3 w-3 rounded-[3px] bg-foreground" />}
+              </div>
+              <div className="min-w-0 flex-1 pb-3">
+                <p className="text-sm text-suave"><span className="sr-only">Toma la </span>{info[p.linea!]?.tipo} {p.linea}</p>
+                <p className="font-semibold">Sube en {p.desde}</p>
+                <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-suave">
+                  <span>{p.estaciones} {p.estaciones === 1 ? "parada" : "paradas"} · {p.minutos} min</span>
+                  {(
+                    <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium ${n.cls}`}>
+                      <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${n.dot}`} />{n.txt}
+                    </span>
+                  )}
+                </p>
+                <p className="mt-2 font-semibold">Baja en {p.hasta}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="border-t border-borde px-4 py-3 text-xs leading-relaxed text-suave">{ruta.nota}</p>
+    </article>
+  );
+}
+
+function Grafica({ serie, hora, tranquilas, pico, diaTxt }: {
+  serie: { hora: number; pasajeros: number }[]; hora: number; tranquilas: number[]; pico?: number; diaTxt: string;
+}) {
+  const max = Math.max(1, ...serie.map((s) => s.pasajeros));
+  return (
+    <figure>
+      <div className="flex h-36 items-end gap-[3px]" aria-hidden="true">
+        {serie.map((s) => {
+          const t = tranquilas.includes(s.hora);
+          const sel = s.hora === hora;
+          return (
+            <div key={s.hora} className="group relative flex h-full flex-1 items-end">
+              <div title={`${fmtHora(s.hora)}: ${fmtNum(s.pasajeros)} pasajeros`}
+                className={`w-full rounded-t-[3px] transition-[height] duration-500 ease-out ${sel ? "bg-foreground" : t ? "bg-metro-oscuro" : "bg-[#949490] group-hover:bg-[#6f6f6a]"}`}
+                style={{ height: `${Math.max(2, (100 * s.pasajeros) / max)}%` }} />
+            </div>
+          );
+        })}
+      </div>
+      <div className="mt-1.5 flex justify-between text-xs text-suave" aria-hidden="true"><span>4 a. m.</span><span>12 m.</span><span>10 p. m.</span></div>
+      <figcaption className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-suave">
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-metro-oscuro" aria-hidden="true" />Horas tranquilas</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-foreground" aria-hidden="true" />Tu hora ({fmtHora(hora)})</span>
+        <span>Pasajeros por hora, {diaTxt} (promedio 2025–2026){pico != null ? `. Hora pico: ${fmtHora(pico)}` : "."}</span>
+      </figcaption>
+      <div className="sr-only"><table>
+        <caption>Pasajeros promedio por hora, {diaTxt}</caption>
+        <thead><tr><th scope="col">Hora</th><th scope="col">Pasajeros</th></tr></thead>
+        <tbody>{serie.map((s) => <tr key={s.hora}><th scope="row">{fmtHora(s.hora)}</th><td>{fmtNum(s.pasajeros)}</td></tr>)}</tbody>
+      </table></div>
+    </figure>
+  );
+}
+
+const EJEMPLOS = [
+  "Voy en silla de ruedas de Niquía a Oriente el martes, ¿a qué hora me conviene?",
+  "¿Cuándo hay menos gente en el cable K un sábado?",
+];
+
+function Chat({ onRuta, verRuta }: { onRuta: (r: Ruta) => void; verRuta: () => void }) {
+  const [msgs, setMsgs] = useState<{ role: "user" | "assistant"; content: string; ruta?: boolean }[]>([]);
   const [txt, setTxt] = useState("");
   const [cargando, setCargando] = useState(false);
-  async function enviar(e: React.FormEvent) {
-    e.preventDefault();
-    if (!txt.trim()) return;
-    const nuevos = [...msgs, { role: "user" as const, content: txt }];
+  const fin = useRef<HTMLDivElement>(null);
+  useEffect(() => { fin.current?.scrollIntoView({ block: "nearest" }); }, [msgs, cargando]);
+
+  async function enviar(texto: string) {
+    if (!texto.trim() || cargando) return;
+    const nuevos = [...msgs, { role: "user" as const, content: texto }];
     setMsgs(nuevos); setTxt(""); setCargando(true);
     try {
-      const r = await (await fetch("/api/chat", { method: "POST", body: JSON.stringify({ mensajes: nuevos }) })).json();
-      setMsgs([...nuevos, { role: "assistant", content: r.texto }]);
+      const r = await (await fetch("/api/chat", { method: "POST", body: JSON.stringify({ mensajes: nuevos.map(({ role, content }) => ({ role, content })) }) })).json();
+      setMsgs([...nuevos, { role: "assistant", content: r.texto, ruta: !!r.ruta }]);
       if (r.ruta) onRuta(r.ruta);
     } catch { setMsgs([...nuevos, { role: "assistant", content: "No pude responder. Intenta de nuevo." }]); }
     setCargando(false);
   }
+
   return (
-    <section aria-labelledby="t-chat" className="space-y-2 rounded-xl border-2 border-[var(--metro-oscuro)] p-4">
-      <h2 id="t-chat" className="text-xl font-bold text-[var(--metro-oscuro)]">Pregúntale al asistente</h2>
-      <p className="text-sm text-neutral-700">Ej.: “Voy en silla de ruedas de Niquía a Oriente el martes, ¿a qué hora me conviene?”</p>
-      <div aria-live="polite" className="max-h-72 space-y-2 overflow-y-auto">
-        {msgs.map((m, i) => (
-          <p key={i} className={`rounded-lg p-3 ${m.role === "user" ? "ml-8 bg-[var(--metro-suave)]" : "mr-8 bg-neutral-100"}`}>
-            <span className="sr-only">{m.role === "user" ? "Tú dijiste:" : "Asistente:"}</span>{m.content}</p>
-        ))}
-        {cargando && <p className="text-neutral-700">El asistente está pensando…</p>}
+    <section aria-labelledby="t-chat" className="space-y-4">
+      <div>
+        <h2 id="t-chat" className="text-2xl font-semibold tracking-tight">Pregúntale al asistente</h2>
+        <p className="mt-1 text-[0.95rem] text-suave">Responde con los datos del Metro. No inventa cifras.</p>
       </div>
-      <form onSubmit={enviar} className="flex gap-2">
+      {msgs.length === 0 && (
+        <div className="space-y-2">
+          {EJEMPLOS.map((e) => (
+            <button key={e} type="button" onClick={() => enviar(e)}
+              className="block w-full rounded-xl border border-borde p-3 text-left text-[0.95rem] transition hover:border-borde-fuerte hover:bg-superficie">
+              {e}
+            </button>
+          ))}
+        </div>
+      )}
+      <div aria-live="polite" className="space-y-3">
+        {msgs.map((m, i) => (
+          <div key={i} className={`anim-aparecer flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+            <div className={`max-w-[88%] rounded-2xl px-4 py-3 text-[0.95rem] leading-relaxed ${m.role === "user" ? "rounded-br-md bg-metro-suave" : "rounded-bl-md bg-superficie"}`}>
+              <span className="sr-only">{m.role === "user" ? "Tú dijiste:" : "Asistente:"}</span>
+              <p className="whitespace-pre-line">{m.content}</p>
+              {m.ruta && (
+                <button type="button" onClick={verRuta} className="mt-2 text-sm font-semibold text-metro-oscuro underline underline-offset-2">
+                  Ver la ruta paso a paso
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+        {cargando && <p className="text-sm text-suave">El asistente está escribiendo…</p>}
+        <div ref={fin} />
+      </div>
+      <form onSubmit={(e) => { e.preventDefault(); enviar(txt); }} className="flex items-center gap-2 rounded-2xl border border-borde-fuerte bg-white p-1.5 pl-4 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-foreground">
         <label htmlFor="pregunta" className="sr-only">Tu pregunta</label>
-        <input id="pregunta" value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="Escribe tu pregunta"
-          className="flex-1 rounded-lg border-2 border-neutral-800 px-3 py-3 text-lg focus:outline-none focus:ring-4 focus:ring-neutral-950 focus:ring-offset-2" />
-        <button className="rounded-lg border-2 border-neutral-950 bg-[var(--metro)] px-4 font-bold text-neutral-950 hover:bg-[var(--metro-claro-hover)] focus:outline-none focus:ring-4 focus:ring-neutral-950 focus:ring-offset-2" disabled={cargando}>Enviar</button>
+        <input id="pregunta" value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="Escribe tu pregunta" autoComplete="off"
+          className="h-11 min-w-0 flex-1 bg-transparent focus:outline-none focus-visible:outline-none" />
+        <button disabled={cargando || !txt.trim()} className="h-11 rounded-xl bg-metro px-4 font-semibold text-foreground transition hover:bg-metro-hover disabled:bg-superficie disabled:text-suave">
+          Enviar
+        </button>
       </form>
     </section>
+  );
+}
+
+function limpiarFrase(f: string) {
+  return f
+    .replace(/la linea LINEA T-A/gi, "el tranvía").replace(/la linea LINEA /gi, "la línea ")
+    .replace(/\bdia habil\b/gi, "día hábil").replace(/\bmas\b/g, "más").replace(/\blinea\b/g, "línea")
+    .replace(/(\d)\.(\d)%/g, "$1,$2 %");
+}
+
+function Logo() {
+  return (
+    <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-metro">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#171717" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M3 16V5l7 7 7-7v11" />
+      </svg>
+    </span>
+  );
+}
+
+function Chevron({ className = "pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" }: { className?: string }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" className={`text-suave ${className}`}>
+      <path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function Caminar() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="9" cy="2.5" r="1.3" /><path d="M7.5 5.5L6 9l2 1.5L9 14M7.5 5.5L10 7l2 .5M6 9l-1.5 5M7.5 5.5l-2 1.2L4.5 8.5" />
+    </svg>
   );
 }
