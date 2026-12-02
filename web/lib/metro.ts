@@ -252,8 +252,9 @@ export const SUPUESTOS = [
  * Dijkstra sobre estados (estacion, ¿ya va en el tren?). Subir a un tren cuesta la espera de esa hora y sentido;
  * seguir en el mismo tren no. Los tramos son dirigidos: ida y vuelta pueden pesar distinto segun la hora.
  * En modo tranquilo cada tramo pesa ademas minutos x (1 + presion del sentido a esa hora).
+ * `evitar`: lineas cerradas o que la persona no quiere usar (no se viaja en ellas).
  */
-export function calcularRuta(origen: string, destino: string, td: TipoDia, hora: number, modo: Modo) {
+export function calcularRuta(origen: string, destino: string, td: TipoDia, hora: number, modo: Modo, evitar: string[] = []) {
   const o = buscarEstacion(origen);
   const d = buscarEstacion(destino);
   if (!o || !d) return { error: `No encontré la estación "${!o ? origen : destino}".` };
@@ -261,6 +262,7 @@ export function calcularRuta(origen: string, destino: string, td: TipoDia, hora:
 
   const ady = new Map<string, Arista[]>();
   for (const a of ARISTAS) {
+    if (a.tipo === "viaje" && evitar.includes(a.linea!)) continue;
     if (a.tipo === "transbordo") { ady.set(a.a, [...(ady.get(a.a) ?? []), { ...a, min: CAMINATA_MIN }]); continue; }
     ady.set(a.a, [...(ady.get(a.a) ?? []), a]);
     ady.set(a.b, [...(ady.get(a.b) ?? []), { ...a, a: a.b, b: a.a }]);
