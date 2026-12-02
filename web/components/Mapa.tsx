@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import maplibregl, { type ExpressionSpecification, type GeoJSONSource, type SymbolLayerSpecification } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import { separarCorredores } from "@/lib/corredores";
 
 export type Linea = { linea: string; color: string; coords: [number, number][][] };
 export type Punto = { lineas: string[]; lon: number; lat: number; grupo?: number };
@@ -35,6 +36,22 @@ function conectores(p: Punto[]): [number, number][][] {
 // Tamaños compartidos: el conector de trasbordo mide lo mismo que el circulo, asi se ve como una sola pieza.
 const RADIO_TRASBORDO = { z10: 3.5, z15: 7 };
 const BORDE = { z10: 1, z15: 2 };
+// Ancho de las lineas (normal y resaltada en Horas tranquilas) y espacio blanco entre dos lineas paralelas.
+const ANCHO = { z10: 2.2, z15: 5.5 };
+const ANCHO_SEL = { z10: 4, z15: 8 };
+const ESPACIO = { z10: 0.8, z15: 1.5 };
+const BORDE_LINEA = { z10: 1.8, z15: 3.5 }; // borde blanco alrededor de cada linea (suma de los dos lados)
+const anchoLinea = (sel: string | null, extra = { z10: 0, z15: 0 }): ExpressionSpecification => {
+  const esSel: ExpressionSpecification = ["==", ["get", "linea"], sel ?? ""];
+  return sel
+    ? ["interpolate", ["linear"], ["zoom"], 10, ["case", esSel, ANCHO_SEL.z10 + extra.z10, ANCHO.z10 + extra.z10], 15, ["case", esSel, ANCHO_SEL.z15 + extra.z15, ANCHO.z15 + extra.z15]]
+    : ["interpolate", ["linear"], ["zoom"], 10, ANCHO.z10 + extra.z10, 15, ANCHO.z15 + extra.z15];
+};
+/** Corredores compartidos: cada linea se corre a su lado, separada del centro por su "lado" x (ancho + espacio). */
+const desplazamiento = (sel: string | null): ExpressionSpecification => {
+  const paso = (z: "z10" | "z15") => (sel ? (ANCHO[z] + ANCHO_SEL[z]) / 2 : ANCHO[z]) + ESPACIO[z];
+  return ["interpolate", ["linear"], ["zoom"], 10, ["*", ["get", "lado"], paso("z10")], 15, ["*", ["get", "lado"], paso("z15")]];
+};
 const radioEst: ExpressionSpecification = ["interpolate", ["linear"], ["zoom"],
   10, ["case", ["get", "transbordo"], RADIO_TRASBORDO.z10, 2.2], 15, ["case", ["get", "transbordo"], RADIO_TRASBORDO.z15, 5]];
 
@@ -71,13 +88,17 @@ export default function Mapa({ lineas, estaciones, ruta, origen, destino, lineaR
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
 
-    m.on("load", () => {
-      m.addSource("lineas", { type: "geojson", data: { type: "FeatureCollection", features: lineas.map((l) => ({
-        type: "Feature", properties: { linea: l.linea, color: l.color }, geometry: { type: "MultiLineString", coordinates: l.coords } })) } });
+    // Las capas propias se agregan apenas el estilo esta listo, sin esperar las teselas del mapa base.
+    // Con "load" el mapa quedaba en blanco si las teselas fallaban y la persona pidio reducir el movimiento
+    // (sin animaciones MapLibre no vuelve a dibujar y nunca dispara "load").
+    m.once("style.load", () => {
+      // Donde dos lineas hacen el mismo recorrido van una al lado de la otra (ver lib/corredores.ts).
+      m.addSource("lineas", { type: "geojson", data: { type: "FeatureCollection", features: separarCorredores(lineas).map((t) => ({
+        type: "Feature", properties: { linea: t.linea, color: t.color, lado: t.lado }, geometry: { type: "LineString", coordinates: t.coords } })) } });
       m.addLayer({ id: "lineas-borde", type: "line", source: "lineas", layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": "#ffffff", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 4, 15, 9] } });
+        paint: { "line-color": "#ffffff", "line-width": anchoLinea(null, BORDE_LINEA), "line-offset": desplazamiento(null) } });
       m.addLayer({ id: "lineas", type: "line", source: "lineas", layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": ["get", "color"], "line-width": ["interpolate", ["linear"], ["zoom"], 10, 2.2, 15, 5.5] } });
+        paint: { "line-color": ["get", "color"], "line-width": anchoLinea(null), "line-offset": desplazamiento(null) } });
 
       m.addSource("ruta", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       m.addLayer({ id: "ruta-borde", type: "line", source: "ruta", layout: { "line-cap": "round", "line-join": "round" },
@@ -177,12 +198,9 @@ export default function Mapa({ lineas, estaciones, ruta, origen, destino, lineaR
       const esSel: ExpressionSpecification = ["==", ["get", "linea"], sel ?? ""];
       m.setPaintProperty("lineas", "line-opacity", sel ? ["case", esSel, 1, 0.14] : verRuta ? 0.3 : 1);
       m.setPaintProperty("lineas-borde", "line-opacity", sel ? ["case", esSel, 1, 0.3] : 1);
-      m.setPaintProperty("lineas", "line-width", sel
-        ? ["interpolate", ["linear"], ["zoom"], 10, ["case", esSel, 4, 2.2], 15, ["case", esSel, 8, 5.5]]
-        : ["interpolate", ["linear"], ["zoom"], 10, 2.2, 15, 5.5]);
-      m.setPaintProperty("lineas-borde", "line-width", sel
-        ? ["interpolate", ["linear"], ["zoom"], 10, ["case", esSel, 6.5, 4], 15, ["case", esSel, 12, 9]]
-        : ["interpolate", ["linear"], ["zoom"], 10, 4, 15, 9]);
+      m.setPaintProperty("lineas", "line-width", anchoLinea(sel));
+      m.setPaintProperty("lineas-borde", "line-width", anchoLinea(sel, BORDE_LINEA));
+      for (const capa of ["lineas", "lineas-borde"]) m.setPaintProperty(capa, "line-offset", desplazamiento(sel));
       const op = sel ? ["case", enSel, 1, 0.2] as ExpressionSpecification : 1;
       for (const [capa, props] of [["est", ["circle-opacity", "circle-stroke-opacity"]], ["est-con", ["line-opacity"]],
         ["est-con-borde", ["line-opacity"]], ["est-txt", ["text-opacity"]]] as const)
