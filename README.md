@@ -2,7 +2,7 @@
 
 **Pregunta:** ¿A qué hora y por qué ruta puede viajar con menos aglomeración en el Sistema Metro de Medellín una persona con discapacidad, movilidad reducida, un adulto mayor o un acompañante?
 
-**URL pública:** _https://web-ebon-theta-39.vercel.app/_ · **Video:** _(pendiente)_ · **Autor:** Maria José Laverde, Simón Urrego, Juan Pablo Botero, Ronald Hernández (Datos, producto, front y back)
+**URL pública:** _https://web-ebon-theta-39.vercel.app/_ · **Video:** _(pendiente)_ · **Autores:** Maria José Laverde, Simón Urrego, Juan Pablo Botero, Ronald Hernández (Datos, producto, front y back)
 
 ## Qué hace
 1. **Calcula rutas** entre dos estaciones: la más rápida o la de **menos aglomeración** a la hora elegida.
