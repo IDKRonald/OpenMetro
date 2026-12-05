@@ -13,11 +13,18 @@ const Mapa = dynamic(() => import("./Mapa"), {
 
 type Dia = "habil" | "sabado" | "domingo";
 type Modo = "tranquilo" | "rapido";
+type EstadoLinea = { nivel: "parcial" | "cerrada"; texto: string };
+type EstadoRed = { ok: boolean; lineas: Record<string, EstadoLinea>; consultado: string; fuente: string };
 type Paso = {
   tipo: string; linea?: string; nombreLinea?: string; desde: string; hasta: string; estaciones: number; minutos: number;
-  nivel?: string; linea_desde?: string; linea_hacia?: string; metros?: number;
+  nivel?: string; linea_desde?: string; linea_hacia?: string; metros?: number; estado?: EstadoLinea;
+  direccion?: string; espera?: number; trenes_dejar_pasar?: number; intervalo?: number;
 };
-type Ruta = { error?: string; origen: string; destino: string; minutos_totales: number; transbordos: number; pasos: Paso[]; coordenadas: [number, number][]; nota: string };
+type Ruta = {
+  error?: string; origen: string; destino: string; minutos_totales: number; minutos_espera?: number; minutos_hora_pico?: number;
+  transbordos: number; pasos: Paso[]; coordenadas: [number, number][]; nota: string; supuestos?: string[];
+  evitadas?: { linea: string; motivo: string; cerrada_oficial: boolean }[]; minutos_extra?: number;
+};
 export type Afl = Record<string, Record<Dia, { serie: { hora: number; pasajeros: number }[]; rec: { hora_pico?: number; horas_tranquilas?: number[]; reduccion_vs_pico_pct?: number; error?: string } }>>;
 type Info = Record<string, { tipo: string; extremos: string }>;
 
@@ -49,7 +56,12 @@ export default function App({ lineas, estaciones, grupos, hallazgos, corte, colo
   const [cargando, setCargando] = useState(false);
   const [lineaVer, setLineaVer] = useState("A");
   const [grande, setGrande] = useState(false);
+  const [estado, setEstado] = useState<EstadoRed | null>(null);
+  // Lineas a evitar. null = la persona no las ha tocado: se usan las cerradas segun el Metro.
+  const [evitarManual, setEvitarManual] = useState<string[] | null>(null);
   const resultado = useRef<HTMLDivElement>(null);
+  const cerradas = useMemo(() => Object.keys(estado?.lineas ?? {}).filter((l) => estado!.lineas[l].nivel === "cerrada"), [estado]);
+  const evitar = evitarManual ?? cerradas;
 
   const lineasDe = useMemo(() => Object.fromEntries(estaciones.map((e) => [e.nombre, e.lineas])), [estaciones]);
 
@@ -60,16 +72,28 @@ export default function App({ lineas, estaciones, grupos, hallazgos, corte, colo
     try { setGrande(localStorage.getItem("texto-grande") === "1"); } catch { /* sin almacenamiento */ }
   }, []);
 
+  // Estado del servicio segun el Metro: al abrir y cada 5 minutos.
+  useEffect(() => {
+    let vivo = true;
+    const cargar = () => fetch("/api/estado").then((r) => r.json()).then((j: EstadoRed) => { if (vivo) setEstado(j); }).catch(() => {});
+    cargar();
+    const t = setInterval(cargar, 5 * 60_000);
+    return () => { vivo = false; clearInterval(t); };
+  }, []);
+
   useEffect(() => {
     document.documentElement.style.fontSize = grande ? "118.75%" : "";
     try { localStorage.setItem("texto-grande", grande ? "1" : "0"); } catch { /* sin almacenamiento */ }
   }, [grande]);
 
-  async function buscar(o = origen, d = destino, opts?: { dia?: Dia; hora?: number; modo?: Modo }) {
+  async function buscar(o = origen, d = destino, opts?: { dia?: Dia; hora?: number; modo?: Modo; evitar?: string[] }) {
     if (!o || !d) return;
     setCargando(true);
     try {
       const q = new URLSearchParams({ origen: o, destino: d, dia: opts?.dia ?? dia, hora: String(opts?.hora ?? hora), modo: opts?.modo ?? modo });
+      // Sin estado cargado y sin cambios de la persona, el servidor evita por su cuenta las lineas cerradas.
+      const ev = opts?.evitar ?? (evitarManual ?? (estado ? cerradas : null));
+      if (ev) q.set("evitar", ev.join(","));
       const j = await (await fetch(`/api/ruta?${q}`)).json();
       setRuta(j);
       if (j.pasos?.[0]?.linea) setLineaVer(j.pasos[0].linea);
@@ -85,6 +109,12 @@ export default function App({ lineas, estaciones, grupos, hallazgos, corte, colo
     if (p.hora != null) setHora(p.hora);
     if (p.modo) setModo(p.modo);
     if (ruta && !ruta.error) buscar(origen, destino, p);
+  }
+
+  function cambiarEvitar(l: string, si: boolean) {
+    const nuevo = si ? [...new Set([...evitar, l])] : evitar.filter((x) => x !== l);
+    setEvitarManual(nuevo);
+    if (ruta) buscar(origen, destino, { evitar: nuevo });
   }
 
   function tocarEstacion(n: string) {
@@ -138,6 +168,7 @@ export default function App({ lineas, estaciones, grupos, hallazgos, corte, colo
             {/* Ruta */}
             <div role="tabpanel" id="panel-ruta" aria-labelledby="tab-ruta" hidden={tab !== "ruta"} className="space-y-5 p-4 sm:p-5">
               <h2 className="text-2xl font-semibold tracking-tight">¿A dónde vas?</h2>
+              {estado && <AvisoServicio estado={estado} colores={colores} info={info} />}
               <form onSubmit={(e) => { e.preventDefault(); buscar(); }} className="space-y-5">
                 <div className="relative rounded-2xl border border-borde-fuerte bg-white pr-12">
                   <EstacionCombo etiqueta="Estación de origen" placeholder="Estación de origen" marcador="origen" valor={origen}
@@ -169,6 +200,8 @@ export default function App({ lineas, estaciones, grupos, hallazgos, corte, colo
                 </div>
 
                 <Segmentado nombre="modo" leyenda="Prefiero" opciones={MODOS} valor={modo} onCambio={(v) => cambiar({ modo: v as Modo })} />
+
+                <EvitarLineas evitar={evitar} estado={estado} colores={colores} info={info} onCambio={cambiarEvitar} />
 
                 <button type="submit" disabled={cargando || !origen || !destino}
                   className="flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-metro text-[1.05rem] font-semibold text-foreground transition hover:bg-metro-hover active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-superficie disabled:text-suave">
@@ -245,7 +278,7 @@ export default function App({ lineas, estaciones, grupos, hallazgos, corte, colo
 
             {/* Asistente */}
             <div role="tabpanel" id="panel-asistente" aria-labelledby="tab-asistente" hidden={tab !== "asistente"} className="p-4 sm:p-5">
-              <Tomy contexto={{ dia, hora, modo, origen, destino }} onRuta={usarRutaDeTomy} verRuta={() => setTab("ruta")}
+              <Tomy contexto={{ dia, hora, modo, origen, destino, evitar }} onRuta={usarRutaDeTomy} verRuta={() => setTab("ruta")}
                 verHoras={(l, d) => { setLineaVer(l); setDia(d); setTab("horas"); }} />
             </div>
           </div>
@@ -255,7 +288,7 @@ export default function App({ lineas, estaciones, grupos, hallazgos, corte, colo
               <summary className="cursor-pointer">Fuentes y accesibilidad</summary>
               <p className="mt-2 leading-relaxed">
                 Datos abiertos del Metro de Medellín: afluencia 2019–2026 (corte {corte}), capas de estaciones y líneas (CC BY-SA 4.0) y lámina
-                &quot;Datos del Sistema&quot;. Según el mapa oficial del Metro, todas las estaciones cuentan con al menos un ingreso accesible.
+                &quot;Datos del Sistema&quot;. El estado de las líneas sale del semáforo de metrodemedellin.gov.co y se consulta cada pocos minutos. Según el mapa oficial del Metro, todas las estaciones cuentan con al menos un ingreso accesible.
               </p>
             </details>
           </footer>
@@ -263,7 +296,13 @@ export default function App({ lineas, estaciones, grupos, hallazgos, corte, colo
 
         <section id="mapa" aria-label="Mapa" className="relative scroll-mt-2 h-[55vh] border-t border-borde lg:h-auto lg:border-t-0">
           <Mapa lineas={lineas} estaciones={estaciones} ruta={ruta && !ruta.error ? ruta.coordenadas : null}
-            origen={origen} destino={destino} onEstacion={tocarEstacion} />
+            origen={origen} destino={destino} lineaResaltada={tab === "horas" ? lineaVer : null} onEstacion={tocarEstacion} />
+          {tab === "horas" && (
+            <p key={lineaVer} className="anim-aparecer pointer-events-none absolute left-3 top-3 z-10 flex max-w-[calc(100%-4.5rem)] items-center gap-2 rounded-full border border-borde bg-white/95 py-1 pl-1 pr-3 text-sm shadow-suave">
+              <LineaBadge linea={lineaVer} color={colores[lineaVer]} />
+              <span className="truncate"><span className="font-semibold">{info[lineaVer].tipo} {lineaVer}</span> · {info[lineaVer].extremos}</span>
+            </p>
+          )}
         </section>
       </main>
     </div>
@@ -326,6 +365,12 @@ function Resultado({ ruta, colores, info, hora, diaTxt, modo }: {
           <p className="mt-0.5 text-3xl font-semibold tracking-tight">
             {ruta.minutos_totales} <span className="text-lg font-medium">min</span>
           </p>
+          {ruta.minutos_espera != null && ruta.minutos_espera > 0 && (
+            <p className="text-sm text-suave">
+              Incluye ~{ruta.minutos_espera} min esperando el tren
+              {ruta.minutos_hora_pico ? <> y ~{ruta.minutos_hora_pico} min extra por hora pico</> : null}
+            </p>
+          )}
           <p className="text-sm text-suave">
             {ruta.transbordos === 0 ? "Sin transbordos" : `${ruta.transbordos} transbordo${ruta.transbordos === 1 ? "" : "s"}`} · {fmtHora(hora)}, {diaTxt}
           </p>
@@ -337,6 +382,18 @@ function Resultado({ ruta, colores, info, hora, diaTxt, modo }: {
           <a href="#mapa" className="text-sm font-semibold text-metro-oscuro underline underline-offset-2 lg:hidden">Ver en el mapa</a>
         </div>
       </header>
+
+      {!!ruta.evitadas?.length && (
+        <div className="flex gap-3 border-b border-borde bg-[#fdf3d7] px-4 py-3 text-[0.95rem] text-[#5c3800]">
+          <Alerta />
+          <p>
+            {ruta.evitadas.map((e, i) => (
+              <span key={e.linea}>{i > 0 && " "}Evitamos la línea {e.linea} ({info[e.linea]?.tipo}): {e.motivo}.</span>
+            ))}
+            {ruta.minutos_extra ? ` Esta ruta toma unos ${ruta.minutos_extra} min más.` : ""}
+          </p>
+        </div>
+      )}
 
       <ol className="p-4">
         {ruta.pasos.map((p, i) => {
@@ -367,6 +424,14 @@ function Resultado({ ruta, colores, info, hora, diaTxt, modo }: {
               <div className="min-w-0 flex-1 pb-3">
                 <p className="text-sm text-suave"><span className="sr-only">Toma la </span>{info[p.linea!]?.tipo} {p.linea}</p>
                 <p className="font-semibold">Sube en {p.desde}</p>
+                {p.direccion && <p className="text-sm">Dirección {p.direccion}</p>}
+                {p.espera != null && p.intervalo != null && (
+                  <p className="mt-1 text-sm text-suave">
+                    Espera ~{Math.max(1, p.espera)} min
+                    {p.intervalo >= 1 ? <> · pasa cada ~{Math.round(p.intervalo)} min</> : null}
+                    {p.trenes_dejar_pasar ? <> · <span className="font-medium text-foreground">puede que debas dejar pasar {p.trenes_dejar_pasar} {p.trenes_dejar_pasar === 1 ? "tren lleno" : "trenes llenos"}</span></> : null}
+                  </p>
+                )}
                 <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-suave">
                   <span>{p.estaciones} {p.estaciones === 1 ? "parada" : "paradas"} · {p.minutos} min</span>
                   {(
@@ -375,14 +440,114 @@ function Resultado({ ruta, colores, info, hora, diaTxt, modo }: {
                     </span>
                   )}
                 </p>
+                {p.estado && (
+                  <p className={`mt-2 flex gap-2 rounded-lg px-2.5 py-2 text-sm ${ESTADO_UI[p.estado.nivel].cls}`}>
+                    <Alerta />
+                    <span>
+                      <strong className="font-semibold">{p.estado.texto} según el Metro.</strong>{" "}
+                      {p.estado.nivel === "parcial"
+                        ? "Puede que algunas estaciones no tengan servicio. Confírmalo con el personal antes de subir."
+                        : "Marcaste usarla igual; confirma con el personal del Metro."}
+                    </span>
+                  </p>
+                )}
                 <p className="mt-2 font-semibold">Baja en {p.hasta}</p>
               </div>
             </li>
           );
         })}
       </ol>
-      <p className="border-t border-borde px-4 py-3 text-xs leading-relaxed text-suave">{ruta.nota}</p>
+      <div className="border-t border-borde px-4 py-3 text-xs leading-relaxed text-suave">
+        <p>{ruta.nota}</p>
+        {ruta.supuestos?.length ? (
+          <details className="mt-2">
+            <summary className="cursor-pointer font-medium text-foreground underline underline-offset-2">Qué parte del tiempo es estimada</summary>
+            <ul className="mt-1.5 list-disc space-y-1 pl-4">
+              {ruta.supuestos.map((s) => <li key={s}>{s}</li>)}
+            </ul>
+          </details>
+        ) : null}
+      </div>
     </article>
+  );
+}
+
+const ESTADO_UI: Record<EstadoLinea["nivel"], { cls: string; chip: string }> = {
+  cerrada: { cls: "bg-[#fde8e6] text-[#9b1c13]", chip: "bg-[#fde8e6] text-[#9b1c13]" },
+  parcial: { cls: "bg-[#fdf3d7] text-[#5c3800]", chip: "bg-[#fdf3d7] text-[#7a4a00]" },
+};
+const ORDEN = ["A", "B", "T", "H", "J", "K", "L", "M", "P", "1", "2", "O"];
+const horaCorta = (iso: string) => new Date(iso).toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit", timeZone: "America/Bogota" });
+
+/** Aviso arriba del buscador cuando el Metro reporta lineas cerradas o con operacion parcial. */
+function AvisoServicio({ estado, colores, info }: { estado: EstadoRed; colores: Record<string, string>; info: Info }) {
+  const ls = Object.entries(estado.lineas);
+  if (!estado.ok || !ls.length) return null;
+  const hayCerradas = ls.some(([, e]) => e.nivel === "cerrada");
+  return (
+    <section aria-labelledby="aviso-servicio" className={`anim-aparecer rounded-2xl border p-4 ${hayCerradas ? "border-[#f3c1bc] bg-[#fdf1f0]" : "border-[#f0d58c] bg-[#fdf8e8]"}`}>
+      <h3 id="aviso-servicio" className="flex items-center gap-2 font-semibold"><Alerta />Novedades en el servicio</h3>
+      <ul className="mt-2 space-y-1.5">
+        {ls.map(([l, e]) => (
+          <li key={l} className="flex items-center gap-2 text-[0.95rem]">
+            <LineaBadge linea={l} color={colores[l]} />
+            <span>{info[l]?.tipo} {l} <span className="text-suave">({info[l]?.extremos})</span>: <strong className="font-semibold">{e.texto.toLowerCase()}</strong></span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-sm text-suave">
+        {hayCerradas && "Las rutas evitan las líneas fuera de servicio. "}
+        Según el <a href={estado.fuente} target="_blank" rel="noopener noreferrer" className="font-medium text-foreground underline underline-offset-2">Metro de Medellín<span className="sr-only"> (abre en otra pestaña)</span></a> (consultado a las {horaCorta(estado.consultado)})
+      </p>
+    </section>
+  );
+}
+
+/** Lineas que la ruta no debe usar. Las cerradas segun el Metro vienen marcadas; la persona puede cambiarlo. */
+function EvitarLineas({ evitar, estado, colores, info, onCambio }: {
+  evitar: string[]; estado: EstadoRed | null; colores: Record<string, string>; info: Info; onCambio: (l: string, si: boolean) => void;
+}) {
+  return (
+    <details className="group rounded-xl border border-borde">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-3 text-[0.95rem] font-medium">
+        <span>Evitar líneas{evitar.length ? <span className="ml-1.5 rounded-full bg-foreground px-2 py-0.5 text-xs text-white">{evitar.length}</span> : null}</span>
+        <Chevron className="static transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="px-3 pb-3">
+        <p className="mb-2 text-sm text-suave">
+          Marca una línea si sabes que está cerrada o no te sirve. La ruta buscará otra forma de llegar.
+          {estado && !estado.ok && " Ahora no pudimos consultar el estado del Metro."}
+        </p>
+        <fieldset>
+          <legend className="sr-only">Líneas que la ruta no debe usar</legend>
+          <div className="grid grid-cols-2 gap-1.5">
+            {ORDEN.filter((l) => info[l]).map((l) => {
+              const e = estado?.lineas[l];
+              return (
+                <label key={l} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-borde px-2 py-1.5 text-sm transition
+                  has-[:checked]:border-foreground has-[:checked]:bg-superficie has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-foreground">
+                  <input type="checkbox" checked={evitar.includes(l)} onChange={(ev) => onCambio(l, ev.target.checked)}
+                    className="h-4 w-4 shrink-0 accent-[#171717]" />
+                  <LineaBadge linea={l} color={colores[l]} size="sm" />
+                  <span className="min-w-0 leading-tight">
+                    {info[l].tipo}<span className="sr-only"> {l}, {info[l].extremos}</span>
+                    {e && <span className={`mt-0.5 block w-fit rounded px-1 text-[0.7rem] font-semibold ${ESTADO_UI[e.nivel].chip}`}>{e.nivel === "cerrada" ? "Cerrada" : "Por partes"}</span>}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      </div>
+    </details>
+  );
+}
+
+function Alerta() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" className="mt-0.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 2.5l7 12.5H2L9 2.5zM9 7.5v3.5M9 13.2v.01" />
+    </svg>
   );
 }
 

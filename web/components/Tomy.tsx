@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 type Dia = "habil" | "sabado" | "domingo";
 type Modo = "tranquilo" | "rapido";
 type Msg = { role: "user" | "assistant"; content: string; ruta?: boolean; horas?: { linea: string; dia: Dia } | null; error?: boolean };
-export type Contexto = { dia: Dia; hora: number; modo: Modo; origen: string; destino: string };
+export type Contexto = { dia: Dia; hora: number; modo: Modo; origen: string; destino: string; evitar?: string[] };
 // La ruta que devuelve el servidor (misma forma que /api/ruta) con el dia, hora y modo con que se calculo.
 export type RutaTomy = { origen: string; destino: string; tipo_dia: Dia; hora: number; modo: Modo } & Record<string, unknown>;
 

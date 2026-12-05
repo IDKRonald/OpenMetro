@@ -3,6 +3,7 @@ import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { APICallError, generateText, stepCountIs } from "ai";
 import { z } from "zod";
 import { herramientas, instrucciones, limpiarContexto, type Resultado } from "@/lib/tomy";
+import { obtenerEstado } from "@/lib/estado";
 
 export const maxDuration = 30;
 
@@ -62,11 +63,12 @@ export async function POST(req: Request) {
   const resultado: Resultado = { herramientas: [], ruta: null, horas: null };
   try {
     const google = createGoogleGenerativeAI({ apiKey: LLAVE });
+    const ctx = limpiarContexto(cuerpo.contexto);
     const r = await generateText({
       model: google(MODELO),
-      system: instrucciones(limpiarContexto(cuerpo.contexto)),
+      system: instrucciones(ctx, await obtenerEstado()),
       messages: mensajes,
-      tools: herramientas(resultado),
+      tools: herramientas(resultado, ctx),
       stopWhen: stepCountIs(6),
       maxRetries: 1,
       temperature: 0.3,
