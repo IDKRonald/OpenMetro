@@ -1,6 +1,8 @@
 # Metro sin Barreras
 
-**Pregunta:** ¿A qué hora y por qué ruta puede viajar con menos aglomeración en el Sistema Metro de Medellín una persona con discapacidad, movilidad reducida, un adulto mayor o un acompañante?
+**Pregunta:** ¿A qué hora y por qué ruta puede viajar con menos aglomeración en el Sistema Metro de Medellín?
+Adicionalmente se plantea una nueva pregunta para siguientes versiones del software:
+¿A qué hora y por qué ruta puede viajar con menos aglomeración en el Sistema Metro de Medellín una persona con discapacidad, movilidad reducida, un adulto mayor o un acompañante?
 
 **URL pública:** _https://web-ebon-theta-39.vercel.app/_ · **Video:** _(pendiente)_ · **Autores:** Maria José Laverde, Simón Urrego, Juan Pablo Botero, Ronald Hernández (Datos, producto, front y back)
 
