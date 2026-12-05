@@ -21,8 +21,8 @@
 |---|---|---|---|
 | Metro de Medellín, Datos Abiertos: *Afluencia Metro 2019–2026* (xlsx) | Pasajeros por línea, día y hora | CC BY-SA 4.0 | 31/07/2026 |
 | Metro de Medellín: capas *Estaciones Sistema Metro* y *Líneas Sistema Metro* (GeoJSON) | Red y mapa | CC BY-SA 4.0 | Descarga 01/12/2026 |
-| Metro de Medellín: lámina *Datos del Sistema* | Tiempo de recorrido, frecuencia y capacidad por línea | Citar la fuente | 16/06/2021 |
-| Metro de Medellín: *Mapa Metro* | Nota de accesibilidad | Citar la fuente | — |
+| Metro de Medellín: lámina *Datos del Sistema* | Tiempo de recorrido, frecuencia y capacidad por línea | CC BY-SA 4.0 | 16/06/2021 |
+| Metro de Medellín: *Mapa Metro* | Nota de accesibilidad | CC BY-SA 4.0 | — |
 | OpenStreetMap | Mapa base | ODbL | — |
 
 ## Limpieza (`data/`)
